@@ -59,7 +59,16 @@
   .art-round img, .art-desk img, .art-exp img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .ellipsis { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #appTitle { font-size: 11.5px; font-weight: 600; max-width: 130px; }
-  #appInlineLyric { font-size: 11px; color: #bae6fd; font-weight: 500; flex: 1; min-width: 0; display: none; }
+  #appInlineLyric {
+    position: relative; height: 16px; line-height: 16px;
+    font-size: 11px; color: #bae6fd; font-weight: 500;
+    flex: 1; min-width: 0; display: none; overflow: hidden;
+  }
+  .inline-lyric-line {
+    position: absolute; inset: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    transition: transform 0.42s cubic-bezier(.22,1,.36,1), opacity 0.36s ease, filter 0.36s ease;
+    will-change: transform, opacity, filter;
+  }
   #appInlineTransfer { font-size: 11px; color: #7dd3fc; font-weight: 700; display: none; white-space: nowrap; }
   .weather-chip { display: none; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; white-space: nowrap; }
   .clock-mini { display: none; font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.88); white-space: nowrap; }
@@ -77,7 +86,11 @@
   .desk-meta { flex: 1; min-width: 0; }
   #deskTitle { font-size: 12.5px; font-weight: 600; }
   #deskSub { font-size: 10.5px; color: rgba(255,255,255,0.78); }
-  #deskLyric { font-size: 10.5px; color: #bae6fd; font-weight: 500; margin-top: 2px; display: none; }
+  #deskLyric {
+    position: relative; height: 15px; line-height: 15px;
+    font-size: 10.5px; color: #bae6fd; font-weight: 500;
+    margin-top: 2px; display: none; overflow: hidden;
+  }
   #deskTransferBadge { display: none; padding: 2px 7px; border-radius: 9px; background: rgba(56,189,248,0.2); border: 1px solid rgba(125,211,252,0.45); font-size: 11px; font-weight: 700; color: #bae6fd; white-space: nowrap; }
   #deskClock { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.92); }
 
@@ -115,9 +128,31 @@
     border-radius: 14px; background: rgba(255,255,255,0.11);
     border: 1px solid rgba(255,255,255,0.22); text-align: center;
   }
-  .lyric-slot { position: relative; height: 19px; overflow: hidden; }
-  .lyric-line { position: absolute; inset: 0; font-size: 12.5px; font-weight: 600; transition: transform 0.34s cubic-bezier(.22,1,.36,1), opacity 0.3s ease; }
-  #lyricNext { font-size: 10.5px; color: rgba(255,255,255,0.55); margin-top: 2px; height: 15px; }
+  .lyric-slot { position: relative; height: 20px; line-height: 20px; overflow: hidden; }
+  .lyric-line {
+    position: absolute; inset: 0; font-size: 12.5px; font-weight: 600;
+    transition: transform 0.44s cubic-bezier(.22,1,.36,1), opacity 0.38s ease, filter 0.38s ease;
+    will-change: transform, opacity, filter;
+  }
+  .lyric-next-slot { position: relative; height: 15px; line-height: 15px; margin-top: 2px; overflow: hidden; }
+  .lyric-next-line {
+    position: absolute; inset: 0; font-size: 10.5px; color: rgba(255,255,255,0.56);
+    transition: transform 0.44s cubic-bezier(.22,1,.36,1), opacity 0.36s ease, filter 0.36s ease;
+    will-change: transform, opacity, filter;
+  }
+
+  /* Light theme legibility */
+  #island.light-theme { color: #0f172a; }
+  #island.light-theme #deskSub, #island.light-theme #expArtist, #island.light-theme .prog-row,
+  #island.light-theme #volPct, #island.light-theme #notifBody { color: rgba(15,23,42,0.72); }
+  #island.light-theme #expSource, #island.light-theme #deskClock, #island.light-theme .clock-mini { color: rgba(15,23,42,0.92); }
+  #island.light-theme #appInlineLyric, #island.light-theme #deskLyric,
+  #island.light-theme #notifApp, #island.light-theme #trSource { color: #0369a1; }
+  #island.light-theme .lyric-next-line { color: rgba(15,23,42,0.54); }
+  #island.light-theme .gbtn { background: rgba(15,23,42,0.08); border-color: rgba(15,23,42,0.2); color: #0f172a; }
+  #island.light-theme .gbtn:hover { background: rgba(15,23,42,0.16); border-color: rgba(15,23,42,0.4); }
+  #island.light-theme #lyricsBox { background: rgba(15,23,42,0.06); border-color: rgba(15,23,42,0.14); }
+  #island.light-theme .prog-track, #island.light-theme input[type=range] { background: rgba(15,23,42,0.16); }
 
   /* Progress */
   .prog-row { display: flex; align-items: center; gap: 8px; font-size: 10px; color: rgba(255,255,255,0.78); margin-bottom: 10px; }
@@ -185,7 +220,10 @@
     <div id="appView" class="view active">
       <div id="appArt" class="art-round">♪</div>
       <div id="appTitle" class="ellipsis">Dynamic Island</div>
-      <div id="appInlineLyric" class="ellipsis"></div>
+      <div id="appInlineLyric">
+        <div id="appLyricOut" class="inline-lyric-line" style="opacity:0"></div>
+        <div id="appLyricIn" class="inline-lyric-line"></div>
+      </div>
       <div class="eq" id="appEq"><span></span><span></span><span></span></div>
       <div id="appInlineTransfer"></div>
       <div id="appWeather" class="weather-chip"><span id="appWG">☀</span><span id="appWT">24°</span></div>
@@ -198,7 +236,10 @@
       <div class="desk-meta">
         <div id="deskTitle" class="ellipsis">Dynamic Island</div>
         <div id="deskSub" class="ellipsis">Área de Trabalho • Central Rápida</div>
-        <div id="deskLyric" class="ellipsis"></div>
+        <div id="deskLyric">
+          <div id="deskLyricOut" class="inline-lyric-line" style="opacity:0"></div>
+          <div id="deskLyricIn" class="inline-lyric-line"></div>
+        </div>
       </div>
       <div id="deskTransferBadge"></div>
       <div class="eq" id="deskEq"><span></span><span></span><span></span><span></span></div>
@@ -242,7 +283,10 @@
           <div id="lyricOut" class="lyric-line ellipsis" style="opacity:0"></div>
           <div id="lyricIn" class="lyric-line ellipsis">♪ •••</div>
         </div>
-        <div id="lyricNext" class="ellipsis"></div>
+        <div class="lyric-next-slot">
+          <div id="lyricNextOut" class="lyric-next-line ellipsis" style="opacity:0"></div>
+          <div id="lyricNextIn" class="lyric-next-line ellipsis"></div>
+        </div>
       </div>
 
       <div class="prog-row">
@@ -445,41 +489,59 @@ function cycleMode() {
 }
 function dismissNotif() { state.notifActive = false; }
 
-let lastLyricIdx = -999, lastLyricText = "";
-function setLyricDisplay(cur, nxt, animate) {
-  const prev = lastLyricText;
-  lastLyricText = cur;
-  document.getElementById("appInlineLyric").textContent = "• " + cur;
-  document.getElementById("deskLyric").textContent = "♪ " + cur;
-  document.getElementById("lyricNext").textContent = nxt;
+let lastLyricIdx = -999, lastLyricText = "", lastNextText = "";
 
-  const outEl = document.getElementById("lyricOut");
-  const inEl = document.getElementById("lyricIn");
-  if (!animate || !prev) {
+function animateLyricSlot(outId, inId, prevText, nextText, animate, shiftPx, blurPx) {
+  const outEl = document.getElementById(outId);
+  const inEl = document.getElementById(inId);
+  if (!outEl || !inEl) return;
+  if (!animate || !prevText || prevText === nextText) {
     outEl.style.transition = "none";
     inEl.style.transition = "none";
     outEl.textContent = "";
     outEl.style.opacity = "0";
-    inEl.textContent = cur;
+    outEl.style.filter = "blur(0px)";
+    inEl.textContent = nextText;
     inEl.style.opacity = "1";
     inEl.style.transform = "translateY(0px) scale(1)";
+    inEl.style.filter = "blur(0px)";
     return;
   }
   outEl.style.transition = "none";
   inEl.style.transition = "none";
-  outEl.textContent = prev;
+  outEl.textContent = prevText;
   outEl.style.opacity = "1";
   outEl.style.transform = "translateY(0px) scale(1)";
-  inEl.textContent = cur;
+  outEl.style.filter = "blur(0px)";
+
+  inEl.textContent = nextText;
   inEl.style.opacity = "0";
-  inEl.style.transform = "translateY(11px) scale(0.95)";
+  inEl.style.transform = `translateY(${shiftPx}px) scale(0.96)`;
+  inEl.style.filter = `blur(${blurPx}px)`;
+
   void inEl.offsetWidth;
+
   outEl.style.transition = "";
   inEl.style.transition = "";
   outEl.style.opacity = "0";
-  outEl.style.transform = "translateY(-10px) scale(0.96)";
+  outEl.style.transform = `translateY(${-shiftPx}px) scale(0.96)`;
+  outEl.style.filter = `blur(${blurPx}px)`;
+
   inEl.style.opacity = "1";
   inEl.style.transform = "translateY(0px) scale(1)";
+  inEl.style.filter = "blur(0px)";
+}
+
+function setLyricDisplay(cur, nxt, animate) {
+  const prev = lastLyricText;
+  const prevNxt = lastNextText;
+  lastLyricText = cur;
+  lastNextText = nxt;
+
+  animateLyricSlot("lyricOut", "lyricIn", prev, cur, animate, 12, 3);
+  animateLyricSlot("lyricNextOut", "lyricNextIn", prevNxt, nxt, animate, 9, 2);
+  animateLyricSlot("appLyricOut", "appLyricIn", prev ? ("• " + prev) : "", "• " + cur, animate, 10, 2);
+  animateLyricSlot("deskLyricOut", "deskLyricIn", prev ? ("♪ " + prev) : "", "♪ " + cur, animate, 10, 2);
 }
 
 function updateLyricLine(posSec) {
@@ -516,34 +578,78 @@ function fmtTime(sec) {
 }
 
 const THEME_MAP = {
-  "liquid-glass": { c1: [20,27,44], c2: [11,16,27], c3: [24,34,54], rim: "rgba(255,255,255,0.44)", g1: "rgba(56,189,248,0.38)", g2: "rgba(192,132,252,0.22)", prog: "linear-gradient(90deg,#fff,#7dd3fc,#c4b5fd)", light: false },
-  "obsidian":     { c1: [10,11,15], c2: [8,9,12],   c3: [14,15,20], rim: "rgba(255,255,255,0.22)", g1: "rgba(255,255,255,0.06)", g2: "rgba(255,255,255,0.04)", prog: "linear-gradient(90deg,#e2e8f0,#94a3b8)", light: false },
-  "midnight":     { c1: [13,22,46], c2: [10,17,36], c3: [16,28,58], rim: "rgba(147,197,253,0.4)",  g1: "rgba(59,130,246,0.24)",  g2: "rgba(99,102,241,0.18)",  prog: "linear-gradient(90deg,#93c5fd,#60a5fa,#818cf8)", light: false },
-  "slate-solid":  { c1: [34,40,52], c2: [28,34,44], c3: [38,45,58], rim: "rgba(226,232,240,0.32)", g1: "rgba(148,163,184,0.12)", g2: "rgba(148,163,184,0.08)", prog: "linear-gradient(90deg,#f8fafc,#94a3b8)", light: false },
-  "crimson-solid":{ c1: [68,12,26], c2: [52,9,20],  c3: [82,16,32], rim: "rgba(253,164,175,0.42)", g1: "rgba(244,63,94,0.28)",   g2: "rgba(251,113,133,0.16)", prog: "linear-gradient(90deg,#ffe4e6,#fb7185,#f43f5e)", light: false },
-  "emerald-solid":{ c1: [10,46,34], c2: [8,36,26],  c3: [14,58,42], rim: "rgba(110,231,183,0.42)", g1: "rgba(16,185,129,0.26)",  g2: "rgba(52,211,153,0.16)",  prog: "linear-gradient(90deg,#d1fae5,#34d399,#10b981)", light: false },
-  "royal-solid":  { c1: [32,22,82], c2: [24,16,64], c3: [42,28,104],rim: "rgba(196,181,253,0.45)", g1: "rgba(139,92,246,0.28)",  g2: "rgba(99,102,241,0.2)",   prog: "linear-gradient(90deg,#ede9fe,#a78bfa,#818cf8)", light: false },
-  "arctic-white": { c1: [244,248,255], c2: [228,236,248], c3: [238,244,252], rim: "rgba(255,255,255,0.88)", g1: "rgba(56,189,248,0.2)", g2: "rgba(167,139,250,0.16)", prog: "linear-gradient(90deg,#0284c7,#6366f1)", light: true },
-  "aurora":       { c1: [8,64,78],  c2: [14,76,66], c3: [58,28,96], rim: "rgba(103,232,249,0.52)", g1: "rgba(34,211,238,0.34)",  g2: "rgba(167,139,250,0.32)", prog: "linear-gradient(90deg,#67e8f9,#34d399,#c084fc)", light: false },
-  "sunset":       { c1: [112,38,16],c2: [108,24,62],c3: [68,22,94], rim: "rgba(253,186,116,0.52)", g1: "rgba(251,146,60,0.36)",  g2: "rgba(236,72,153,0.32)",  prog: "linear-gradient(90deg,#fed7aa,#fb923c,#f472b6)", light: false },
-  "oceanic":      { c1: [8,56,98],  c2: [8,74,104], c3: [12,96,124],rim: "rgba(125,211,252,0.55)", g1: "rgba(56,189,248,0.38)",  g2: "rgba(34,211,238,0.28)",  prog: "linear-gradient(90deg,#e0f2fe,#38bdf8,#22d3ee)", light: false },
-  "cyberpunk":    { c1: [86,16,74], c2: [42,14,76], c3: [12,68,94], rim: "rgba(244,114,182,0.68)", g1: "rgba(236,72,153,0.42)",  g2: "rgba(34,211,238,0.42)",  prog: "linear-gradient(90deg,#f472b6,#a855f7,#22d3ee)", light: false },
-  "sakura":       { c1: [104,36,74],c2: [86,32,84], c3: [68,36,102],rim: "rgba(249,168,212,0.55)", g1: "rgba(244,114,182,0.36)", g2: "rgba(192,132,252,0.3)",  prog: "linear-gradient(90deg,#fce7f3,#f472b6,#c084fc)", light: false },
-  "gold-luxury":  { c1: [32,26,16], c2: [22,18,12], c3: [54,40,14], rim: "rgba(253,224,71,0.58)",  g1: "rgba(234,179,8,0.32)",   g2: "rgba(250,204,21,0.22)",  prog: "linear-gradient(90deg,#fef08a,#eab308,#ca8a04)", light: false },
-  "nebula":       { c1: [36,24,86], c2: [74,20,104],c3: [104,24,74],rim: "rgba(216,180,254,0.54)", g1: "rgba(168,85,247,0.38)",  g2: "rgba(236,72,153,0.32)",  prog: "linear-gradient(90deg,#e9d5ff,#a855f7,#ec4899)", light: false },
-  "forest-mist":  { c1: [8,56,42],  c2: [10,74,54], c3: [16,88,68], rim: "rgba(110,231,183,0.5)",  g1: "rgba(52,211,153,0.34)",  g2: "rgba(16,185,129,0.24)",  prog: "linear-gradient(90deg,#d1fae5,#34d399,#059669)", light: false },
-  "lava-ember":   { c1: [64,12,12], c2: [96,18,16], c3: [112,48,12],rim: "rgba(252,165,165,0.55)", g1: "rgba(239,68,68,0.38)",   g2: "rgba(245,158,11,0.34)",  prog: "linear-gradient(90deg,#fef3c7,#f59e0b,#ef4444)", light: false }
+  // Translucent / Glass
+  "liquid-glass":    { mode: "glass", c1: [20,27,44],    c2: [11,16,27],    c3: [24,34,54],    rim: "rgba(255,255,255,0.44)", g1: "rgba(56,189,248,0.38)",  g2: "rgba(192,132,252,0.22)", prog: "linear-gradient(90deg,#fff,#7dd3fc,#c4b5fd)", light: false },
+  "frost-crystal":   { mode: "glass", c1: [18,46,72],    c2: [14,34,56],    c3: [24,58,86],    rim: "rgba(186,230,253,0.58)", g1: "rgba(125,211,252,0.4)",  g2: "rgba(186,230,253,0.26)", prog: "linear-gradient(90deg,#f0f9ff,#7dd3fc,#38bdf8)", light: false },
+  "prism-mist":      { mode: "glass", c1: [34,24,68],    c2: [20,30,58],    c3: [26,48,74],    rim: "rgba(196,181,253,0.52)", g1: "rgba(139,92,246,0.38)",  g2: "rgba(56,189,248,0.34)",  prog: "linear-gradient(90deg,#e9d5ff,#a78bfa,#38bdf8)", light: false },
+  "rose-glass":      { mode: "glass", c1: [68,24,46],    c2: [50,18,36],    c3: [74,28,54],    rim: "rgba(251,207,232,0.5)",  g1: "rgba(244,114,182,0.36)", g2: "rgba(251,113,133,0.26)", prog: "linear-gradient(90deg,#fce7f3,#f472b6,#fb7185)", light: false },
+  "amber-glass":     { mode: "glass", c1: [58,38,14],    c2: [42,26,10],    c3: [68,44,16],    rim: "rgba(253,230,138,0.5)",  g1: "rgba(245,158,11,0.36)",  g2: "rgba(251,191,36,0.24)",  prog: "linear-gradient(90deg,#fef3c7,#fbbf24,#f59e0b)", light: false },
+  "arctic-white":    { mode: "glass", c1: [244,248,255], c2: [228,236,248], c3: [238,244,252], rim: "rgba(255,255,255,0.88)", g1: "rgba(56,189,248,0.22)",  g2: "rgba(167,139,250,0.18)", prog: "linear-gradient(90deg,#0284c7,#6366f1)", light: true },
+
+  // Gradients
+  "aurora":          { mode: "gradient", c1: [8,64,78],  c2: [14,76,66],  c3: [58,28,96],  rim: "rgba(103,232,249,0.52)", g1: "rgba(34,211,238,0.34)",  g2: "rgba(167,139,250,0.32)", prog: "linear-gradient(90deg,#67e8f9,#34d399,#c084fc)", light: false },
+  "sunset":          { mode: "gradient", c1: [112,38,16],c2: [108,24,62], c3: [68,22,94],  rim: "rgba(253,186,116,0.52)", g1: "rgba(251,146,60,0.36)",  g2: "rgba(236,72,153,0.32)",  prog: "linear-gradient(90deg,#fed7aa,#fb923c,#f472b6)", light: false },
+  "oceanic":         { mode: "gradient", c1: [8,56,98],  c2: [8,74,104],  c3: [12,96,124], rim: "rgba(125,211,252,0.55)", g1: "rgba(56,189,248,0.38)",  g2: "rgba(34,211,238,0.28)",  prog: "linear-gradient(90deg,#e0f2fe,#38bdf8,#22d3ee)", light: false },
+  "cyberpunk":       { mode: "gradient", c1: [86,16,74], c2: [42,14,76],  c3: [12,68,94],  rim: "rgba(244,114,182,0.68)", g1: "rgba(236,72,153,0.42)",  g2: "rgba(34,211,238,0.42)",  prog: "linear-gradient(90deg,#f472b6,#a855f7,#22d3ee)", light: false },
+  "sakura":          { mode: "gradient", c1: [104,36,74],c2: [86,32,84],  c3: [68,36,102], rim: "rgba(249,168,212,0.55)", g1: "rgba(244,114,182,0.36)", g2: "rgba(192,132,252,0.3)",  prog: "linear-gradient(90deg,#fce7f3,#f472b6,#c084fc)", light: false },
+  "gold-luxury":     { mode: "gradient", c1: [32,26,16], c2: [22,18,12],  c3: [54,40,14],  rim: "rgba(253,224,71,0.58)",  g1: "rgba(234,179,8,0.32)",   g2: "rgba(250,204,21,0.22)",  prog: "linear-gradient(90deg,#fef08a,#eab308,#ca8a04)", light: false },
+  "nebula":          { mode: "gradient", c1: [36,24,86], c2: [74,20,104], c3: [104,24,74], rim: "rgba(216,180,254,0.54)", g1: "rgba(168,85,247,0.38)",  g2: "rgba(236,72,153,0.32)",  prog: "linear-gradient(90deg,#e9d5ff,#a855f7,#ec4899)", light: false },
+  "forest-mist":     { mode: "gradient", c1: [8,56,42],  c2: [10,74,54],  c3: [16,88,68],  rim: "rgba(110,231,183,0.5)",  g1: "rgba(52,211,153,0.34)",  g2: "rgba(16,185,129,0.24)",  prog: "linear-gradient(90deg,#d1fae5,#34d399,#059669)", light: false },
+  "lava-ember":      { mode: "gradient", c1: [64,12,12], c2: [96,18,16],  c3: [112,48,12], rim: "rgba(252,165,165,0.55)", g1: "rgba(239,68,68,0.38)",   g2: "rgba(245,158,11,0.34)",  prog: "linear-gradient(90deg,#fef3c7,#f59e0b,#ef4444)", light: false },
+
+  // Solid Colors
+  "obsidian":        { mode: "solid", c1: [10,11,15],    c2: [10,11,15],    c3: [14,15,20],    rim: "rgba(255,255,255,0.26)", g1: "rgba(255,255,255,0.08)", g2: "rgba(255,255,255,0.04)", prog: "linear-gradient(90deg,#f8fafc,#94a3b8)", light: false },
+  "midnight":        { mode: "solid", c1: [13,22,46],    c2: [13,22,46],    c3: [16,28,58],    rim: "rgba(147,197,253,0.42)", g1: "rgba(59,130,246,0.22)",  g2: "rgba(99,102,241,0.14)",  prog: "linear-gradient(90deg,#93c5fd,#60a5fa,#818cf8)", light: false },
+  "slate-solid":     { mode: "solid", c1: [34,40,52],    c2: [34,40,52],    c3: [38,45,58],    rim: "rgba(226,232,240,0.34)", g1: "rgba(148,163,184,0.14)", g2: "rgba(148,163,184,0.08)", prog: "linear-gradient(90deg,#f8fafc,#94a3b8)", light: false },
+  "crimson-solid":   { mode: "solid", c1: [68,12,26],    c2: [68,12,26],    c3: [80,16,32],    rim: "rgba(253,164,175,0.44)", g1: "rgba(244,63,94,0.22)",   g2: "rgba(251,113,133,0.14)", prog: "linear-gradient(90deg,#ffe4e6,#fb7185,#f43f5e)", light: false },
+  "emerald-solid":   { mode: "solid", c1: [10,46,34],    c2: [10,46,34],    c3: [14,56,42],    rim: "rgba(110,231,183,0.44)", g1: "rgba(16,185,129,0.22)",  g2: "rgba(52,211,153,0.14)",  prog: "linear-gradient(90deg,#d1fae5,#34d399,#10b981)", light: false },
+  "royal-solid":     { mode: "solid", c1: [32,22,82],    c2: [32,22,82],    c3: [40,28,98],    rim: "rgba(196,181,253,0.46)", g1: "rgba(139,92,246,0.24)",  g2: "rgba(99,102,241,0.16)",  prog: "linear-gradient(90deg,#ede9fe,#a78bfa,#818cf8)", light: false },
+
+  // Matte Colors (velvety flat low-gloss finish)
+  "matte-charcoal":  { mode: "matte", c1: [27,29,34],    c2: [27,29,34],    c3: [27,29,34],    rim: "rgba(255,255,255,0.14)", g1: "transparent", g2: "transparent", prog: "linear-gradient(90deg,#cbd5e1,#94a3b8)", light: false },
+  "matte-graphite":  { mode: "matte", c1: [46,51,60],    c2: [46,51,60],    c3: [46,51,60],    rim: "rgba(255,255,255,0.16)", g1: "transparent", g2: "transparent", prog: "linear-gradient(90deg,#e2e8f0,#94a3b8)", light: false },
+  "matte-navy":      { mode: "matte", c1: [27,40,59],    c2: [27,40,59],    c3: [27,40,59],    rim: "rgba(147,197,253,0.2)",  g1: "transparent", g2: "transparent", prog: "linear-gradient(90deg,#bfdbfe,#60a5fa)", light: false },
+  "matte-olive":     { mode: "matte", c1: [42,53,40],    c2: [42,53,40],    c3: [42,53,40],    rim: "rgba(167,243,208,0.18)", g1: "transparent", g2: "transparent", prog: "linear-gradient(90deg,#bbf7d0,#4ade80)", light: false },
+  "matte-terracotta":{ mode: "matte", c1: [77,42,36],    c2: [77,42,36],    c3: [77,42,36],    rim: "rgba(254,202,202,0.2)",  g1: "transparent", g2: "transparent", prog: "linear-gradient(90deg,#fecaca,#f87171)", light: false },
+  "matte-plum":      { mode: "matte", c1: [56,35,58],    c2: [56,35,58],    c3: [56,35,58],    rim: "rgba(233,213,255,0.2)",  g1: "transparent", g2: "transparent", prog: "linear-gradient(90deg,#f3e8ff,#c084fc)", light: false },
+  "matte-sand":      { mode: "matte", c1: [63,56,47],    c2: [63,56,47],    c3: [63,56,47],    rim: "rgba(253,230,138,0.2)",  g1: "transparent", g2: "transparent", prog: "linear-gradient(90deg,#fef3c7,#fbbf24)", light: false },
+  "matte-porcelain": { mode: "matte", c1: [216,220,227], c2: [216,220,227], c3: [216,220,227], rim: "rgba(15,23,42,0.16)",    g1: "transparent", g2: "transparent", prog: "linear-gradient(90deg,#0284c7,#4f46e5)", light: true }
 };
 
 function applyGlassOpacity() {
   const th = THEME_MAP[state.settings.theme] || THEME_MAP["liquid-glass"];
-  const pct = Math.max(10, Math.min(95, state.settings.glassOpacityPercent || 32)) / 100;
-  const mid = Math.max(0.08, pct * 0.84);
-  island.style.background = `linear-gradient(135deg, rgba(${th.c1[0]},${th.c1[1]},${th.c1[2]},${pct.toFixed(2)}) 0%, rgba(${th.c2[0]},${th.c2[1]},${th.c2[2]},${mid.toFixed(2)}) 52%, rgba(${th.c3[0]},${th.c3[1]},${th.c3[2]},${pct.toFixed(2)}) 100%)`;
+  const userPct = Math.max(10, Math.min(95, state.settings.glassOpacityPercent || 32)) / 100;
+  const c1El = document.getElementById("caustic1");
+  const c2El = document.getElementById("caustic2");
+  const specEl = document.getElementById("topSpec");
+
+  if (th.mode === "matte") {
+    island.style.background = `rgba(${th.c1[0]},${th.c1[1]},${th.c1[2]},0.97)`;
+    island.style.boxShadow = "0 10px 26px rgba(0,0,0,0.42)";
+    c1El.style.opacity = "0";
+    c2El.style.opacity = "0";
+    specEl.style.opacity = "0";
+  } else if (th.mode === "solid") {
+    island.style.background = `linear-gradient(135deg, rgba(${th.c1[0]},${th.c1[1]},${th.c1[2]},0.97) 0%, rgba(${th.c2[0]},${th.c2[1]},${th.c2[2]},0.96) 52%, rgba(${th.c3[0]},${th.c3[1]},${th.c3[2]},0.97) 100%)`;
+    island.style.boxShadow = "0 10px 28px rgba(0,0,0,0.46), inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -1px 0 rgba(255,255,255,0.1)";
+    c1El.style.opacity = "0.45";
+    c2El.style.opacity = "0.35";
+    specEl.style.opacity = "0.55";
+  } else {
+    const pct = th.mode === "gradient" ? Math.max(0.28, userPct) : userPct;
+    const mid = Math.max(0.08, pct * 0.84);
+    island.style.background = `linear-gradient(135deg, rgba(${th.c1[0]},${th.c1[1]},${th.c1[2]},${pct.toFixed(2)}) 0%, rgba(${th.c2[0]},${th.c2[1]},${th.c2[2]},${mid.toFixed(2)}) 52%, rgba(${th.c3[0]},${th.c3[1]},${th.c3[2]},${pct.toFixed(2)}) 100%)`;
+    island.style.boxShadow = "0 10px 28px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.42), inset 0 -1px 0 rgba(255,255,255,0.18)";
+    c1El.style.opacity = "1";
+    c2El.style.opacity = "1";
+    specEl.style.opacity = "1";
+  }
+
   island.style.borderColor = th.rim;
-  document.getElementById("caustic1").style.background = `radial-gradient(circle, ${th.g1} 0%, transparent 72%)`;
-  document.getElementById("caustic2").style.background = `radial-gradient(circle, ${th.g2} 0%, transparent 72%)`;
+  c1El.style.background = `radial-gradient(circle, ${th.g1} 0%, transparent 72%)`;
+  c2El.style.background = `radial-gradient(circle, ${th.g2} 0%, transparent 72%)`;
   document.querySelectorAll(".prog-fill").forEach(el => { el.style.background = th.prog; });
+  island.classList.toggle("light-theme", !!th.light);
   document.body.style.color = th.light ? "#0f172a" : "#ffffff";
 }
 
