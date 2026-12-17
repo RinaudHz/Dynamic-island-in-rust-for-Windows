@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: transparent !important;
+    font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    color: #fff;
+  }
+  #stage {
+    position: relative; width: 100%; height: 100%;
+    display: flex; justify-content: center; align-items: flex-start;
+    pointer-events: none;
+  }
+  #island {
+    position: relative;
+    pointer-events: auto;
+    overflow: hidden;
+    border: 1.25px solid rgba(255,255,255,0.42);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.42), inset 0 -1px 0 rgba(255,255,255,0.18);
+    will-change: width, height, transform, border-radius;
+    transform-origin: 50% 0%;
+  }
+  #caustic1, #caustic2, #sheen, #topSpec {
+    position: absolute; pointer-events: none;
+  }
+  #caustic1 {
+    width: 260px; height: 170px; left: -60px; top: -65px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(56,189,248,0.38) 0%, rgba(129,140,248,0.14) 55%, transparent 100%);
+    transition: background 0.6s ease;
+  }
+  #caustic2 {
+    width: 210px; height: 140px; right: -55px; bottom: -55px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(192,132,252,0.22) 0%, transparent 100%);
+  }
+  #sheen {
+    width: 190px; height: 130px; border-radius: 50%; opacity: 0;
+    background: radial-gradient(circle, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.06) 48%, transparent 100%);
+    transition: opacity 0.18s ease;
+  }
+  #topSpec {
+    left: 0; right: 0; top: 0; height: 26px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0.05) 55%, transparent 100%);
+  }
+  .view {
+    position: absolute; inset: 0;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.22s cubic-bezier(.22,1,.36,1);
+    transform: scale(0.95);
+  }
+  .view.active { opacity: 1; pointer-events: auto; transform: scale(1); }
+
+  /* Compact App View */
+  #appView { display: flex; align-items: center; padding: 0 11px 0 8px; gap: 8px; }
+  .art-round { width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,0.16); object-fit: cover; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #bae6fd; overflow: hidden; }
+  .art-round img, .art-desk img, .art-exp img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ellipsis { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #appTitle { font-size: 11.5px; font-weight: 600; max-width: 130px; }
+  #appInlineLyric { font-size: 11px; color: #bae6fd; font-weight: 500; flex: 1; min-width: 0; display: none; }
+  #appInlineTransfer { font-size: 11px; color: #7dd3fc; font-weight: 700; display: none; white-space: nowrap; }
+  .weather-chip { display: none; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .clock-mini { display: none; font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.88); white-space: nowrap; }
+
+  /* Equalizer */
+  .eq { display: flex; align-items: flex-end; gap: 2px; height: 14px; flex-shrink: 0; }
+  .eq span { width: 2.5px; border-radius: 1.5px; background: #7dd3fc; transition: height 0.14s ease; }
+  .eq span:nth-child(2) { background: #c4b5fd; }
+  .eq span:nth-child(3) { background: #38bdf8; }
+  .eq span:nth-child(4) { background: #e9d5ff; }
+
+  /* Desktop Compact View */
+  #deskView { display: flex; align-items: center; padding: 0 11px; gap: 10px; }
+  .art-desk { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.16); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #bae6fd; overflow: hidden; }
+  .desk-meta { flex: 1; min-width: 0; }
+  #deskTitle { font-size: 12.5px; font-weight: 600; }
+  #deskSub { font-size: 10.5px; color: rgba(255,255,255,0.78); }
+  #deskLyric { font-size: 10.5px; color: #bae6fd; font-weight: 500; margin-top: 2px; display: none; }
+  #deskTransferBadge { display: none; padding: 2px 7px; border-radius: 9px; background: rgba(56,189,248,0.2); border: 1px solid rgba(125,211,252,0.45); font-size: 11px; font-weight: 700; color: #bae6fd; white-space: nowrap; }
+  #deskClock { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.92); }
+
+  /* Expanded View */
+  #expView { display: flex; flex-direction: column; justify-content: space-between; padding: 13px 18px 14px; }
+  .exp-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .exp-left { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 11px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; flex-shrink: 0; }
+  #expSource { font-weight: 600; color: rgba(255,255,255,0.94); max-width: 115px; }
+  .exp-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+
+  .gbtn {
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.14);
+    color: #fff; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+  }
+  .gbtn:hover { background: rgba(255,255,255,0.28); border-color: rgba(255,255,255,0.65); transform: scale(1.07); }
+  .gbtn:active { transform: scale(0.95); }
+  .gbtn.ico { width: 24px; height: 24px; border-radius: 12px; font-size: 11px; }
+  .gbtn.chip { height: 24px; border-radius: 11px; padding: 0 9px; font-size: 11px; font-weight: 600; }
+  .gbtn.active-blue { background: rgba(56,189,248,0.42); border-color: rgba(186,230,253,0.8); }
+  .gbtn.active-green { background: rgba(74,222,128,0.34); border-color: rgba(134,239,172,0.8); color: #86efac; }
+
+  .exp-track { display: flex; align-items: center; gap: 13px; margin: 8px 0; }
+  .art-exp { width: 56px; height: 56px; border-radius: 14px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #bae6fd; overflow: hidden; }
+  .track-info { flex: 1; min-width: 0; }
+  #expTitle { font-size: 15px; font-weight: 700; }
+  #expArtist { font-size: 12px; color: rgba(255,255,255,0.78); margin-top: 2px; }
+
+  /* Lyrics Box */
+  #lyricsBox {
+    display: none; margin: 0 0 8px; padding: 7px 12px;
+    border-radius: 14px; background: rgba(255,255,255,0.11);
+    border: 1px solid rgba(255,255,255,0.22); text-align: center;
+  }
+  .lyric-slot { position: relative; height: 19px; overflow: hidden; }
+  .lyric-line { position: absolute; inset: 0; font-size: 12.5px; font-weight: 600; transition: transform 0.34s cubic-bezier(.22,1,.36,1), opacity 0.3s ease; }
+  #lyricNext { font-size: 10.5px; color: rgba(255,255,255,0.55); margin-top: 2px; height: 15px; }
+
+  /* Progress */
+  .prog-row { display: flex; align-items: center; gap: 8px; font-size: 10px; color: rgba(255,255,255,0.78); margin-bottom: 10px; }
+  .prog-track { flex: 1; height: 4.5px; border-radius: 3px; background: rgba(255,255,255,0.2); overflow: hidden; }
+  .prog-fill { height: 100%; width: 100%; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, #fff, #7dd3fc, #c4b5fd); border-radius: 3px; }
+
+  /* Controls */
+  .ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .media-btns { display: flex; align-items: center; gap: 8px; }
+  .play-btn {
+    width: 38px; height: 38px; border-radius: 19px; border: 1px solid rgba(255,255,255,0.9);
+    background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(219,234,254,0.86));
+    color: #0b0f1a; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: transform 0.14s ease;
+  }
+  .play-btn:hover { transform: scale(1.08); }
+  .vol-wrap { display: flex; align-items: center; gap: 8px; flex: 1; }
+  input[type=range] {
+    -webkit-appearance: none; flex: 1; height: 4.5px; border-radius: 3px;
+    background: rgba(255,255,255,0.24); outline: none; cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+  }
+  #volPct { font-size: 10.5px; color: rgba(255,255,255,0.8); width: 34px; text-align: right; }
+
+  /* Notification View */
+  #notifView { display: flex; flex-direction: column; justify-content: center; padding: 10px 15px; gap: 7px; }
+  .notif-top { display: flex; align-items: center; gap: 12px; }
+  .notif-badge {
+    width: 40px; height: 40px; border-radius: 13px; flex-shrink: 0;
+    background: linear-gradient(135deg, rgba(56,189,248,0.34), rgba(129,140,248,0.34));
+    border: 1px solid rgba(186,230,253,0.6); display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .notif-badge img { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; }
+  .notif-text { flex: 1; min-width: 0; }
+  #notifApp { font-size: 10.5px; font-weight: 600; color: #bae6fd; }
+  #notifTitle { font-size: 13.5px; font-weight: 700; margin-top: 1px; }
+  #notifBody { font-size: 11.5px; color: rgba(255,255,255,0.82); margin-top: 1px; }
+
+  /* Transfer View */
+  #transferView { display: flex; align-items: center; padding: 8px 14px; gap: 11px; }
+  .tr-badge {
+    width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
+    background: linear-gradient(135deg, rgba(56,189,248,0.3), rgba(129,140,248,0.3));
+    border: 1px solid rgba(186,230,253,0.55); display: flex; align-items: center; justify-content: center; font-size: 15px;
+  }
+  .tr-body { flex: 1; min-width: 0; }
+  .tr-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  #trSource { font-size: 10.5px; font-weight: 600; color: #bae6fd; }
+  #trPct { font-size: 11.5px; font-weight: 700; }
+  #trItem { font-size: 12px; font-weight: 600; margin: 1px 0 5px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="island">
+    <div id="caustic1"></div>
+    <div id="caustic2"></div>
+    <div id="sheen"></div>
+    <div id="topSpec"></div>
+
+    <!-- Compact App View -->
+    <div id="appView" class="view">
+      <div id="appArt" class="art-round">♪</div>
+      <div id="appTitle" class="ellipsis">Dynamic Island</div>
+      <div id="appInlineLyric" class="ellipsis"></div>
+      <div class="eq" id="appEq"><span></span><span></span><span></span></div>
+      <div id="appInlineTransfer"></div>
+      <div id="appWeather" class="weather-chip"><span id="appWG">☀</span><span id="appWT">24°</span></div>
+      <div id="appClock" class="clock-mini">00:00</div>
+    </div>
+
+    <!-- Compact Desktop View -->
+    <div id="deskView" class="view">
+      <div id="deskArt" class="art-desk">♪</div>
+      <div class="desk-meta">
+        <div id="deskTitle" class="ellipsis">Dynamic Island</div>
+        <div id="deskSub" class="ellipsis">Área de Trabalho • Central Rápida</div>
+        <div id="deskLyric" class="ellipsis"></div>
+      </div>
+      <div id="deskTransferBadge"></div>
+      <div class="eq" id="deskEq"><span></span><span></span><span></span><span></span></div>
+      <div id="deskWeather" class="weather-chip"><span id="deskWG">☀</span><span id="deskWT">24°</span></div>
+      <div id="deskClock">00:00</div>
+      <button class="gbtn ico" style="width:30px;height:30px;border-radius:15px" onclick="event.stopPropagation(); send('media','playPause')" id="deskPlayBtn">▶</button>
+    </div>
+
+    <!-- Expanded View -->
+    <div id="expView" class="view">
+      <div class="exp-header">
+        <div class="exp-left">
+          <div id="statusDot" class="dot"></div>
+          <div id="expSource" class="ellipsis">Dynamic Island</div>
+          <span style="opacity:.45">•</span>
+          <span id="expClock">00:00</span>
+          <div id="expWeather" class="weather-chip"><span id="expWG">☀</span><span id="expWT">24°</span></div>
+        </div>
+        <div class="exp-actions">
+          <button id="btnStartup" class="gbtn ico" onclick="event.stopPropagation(); send('toggleStartup')" title="Iniciar com Windows">⚡</button>
+          <button id="btnTestNotif" class="gbtn ico" onclick="event.stopPropagation(); send('testNotif')" title="Testar notificação">🔔</button>
+          <button id="btnLyrics" class="gbtn chip" onclick="event.stopPropagation(); toggleLyrics()">♪ Letra</button>
+          <button id="btnMode" class="gbtn chip" onclick="event.stopPropagation(); cycleMode()">Auto • App</button>
+          <button id="btnNoClick" class="gbtn ico" onclick="event.stopPropagation(); send('enableClickThrough')" title="Modo sem clique">↖</button>
+          <button id="btnPin" class="gbtn ico" onclick="event.stopPropagation(); togglePin()" title="Fixar">📌</button>
+          <button class="gbtn ico" onclick="event.stopPropagation(); send('close')" title="Fechar">✕</button>
+        </div>
+      </div>
+
+      <div class="exp-track">
+        <div id="expArt" class="art-exp">♫</div>
+        <div class="track-info">
+          <div id="expTitle" class="ellipsis">Nenhuma mídia ativa</div>
+          <div id="expArtist" class="ellipsis">Reproduza música no navegador ou player</div>
+        </div>
+        <div class="eq" id="expEq" style="height:22px"><span></span><span></span><span></span><span></span></div>
+      </div>
+
+      <div id="lyricsBox">
+        <div class="lyric-slot">
+          <div id="lyricOut" class="lyric-line ellipsis" style="opacity:0"></div>
+          <div id="lyricIn" class="lyric-line ellipsis">♪ •••</div>
+        </div>
+        <div id="lyricNext" class="ellipsis"></div>
+      </div>
+
+      <div class="prog-row">
+        <span id="elapsed">0:00</span>
+        <div class="prog-track"><div id="progFill" class="prog-fill"></div></div>
+        <span id="duration">0:00</span>
+      </div>
+
+      <div class="ctrl-row">
+        <div class="media-btns">
+          <button class="gbtn ico" style="width:34px;height:34px;border-radius:17px" onclick="event.stopPropagation(); send('media','prev')">⏮</button>
+          <button id="playBtn" class="play-btn" onclick="event.stopPropagation(); send('media','playPause')">▶</button>
+          <button class="gbtn ico" style="width:34px;height:34px;border-radius:17px" onclick="event.stopPropagation(); send('media','next')">⏭</button>
+        </div>
+        <div class="vol-wrap">
+          <button id="muteBtn" class="gbtn ico" style="width:28px;height:28px;border-radius:14px" onclick="event.stopPropagation(); send('toggleMute')">🔊</button>
+          <input id="volSlider" type="range" min="0" max="100" value="50" oninput="send('setVolume', Number(this.value))" />
+          <span id="volPct">50%</span>
+        </div>
+        <button class="gbtn ico" style="width:32px;height:32px;border-radius:16px" onclick="event.stopPropagation(); send('showDesktop')" title="Área de Trabalho">🖥</button>
+      </div>
+    </div>
+
+    <!-- Notification View -->
+    <div id="notifView" class="view" onclick="dismissNotif()">
+      <div class="notif-top">
+        <div id="notifBadge" class="notif-badge">🔔</div>
+        <div class="notif-text">
+          <div id="notifApp" class="ellipsis">Windows • Agora</div>
+          <div id="notifTitle" class="ellipsis">Nova notificação</div>
+          <div id="notifBody" class="ellipsis"></div>
+        </div>
+        <button class="gbtn ico" onclick="event.stopPropagation(); dismissNotif()">✕</button>
+      </div>
+      <div class="prog-track" style="height:3px"><div id="notifBar" class="prog-fill" style="transform:scaleX(1)"></div></div>
+    </div>
+
+    <!-- Transfer Progress View -->
+    <div id="transferView" class="view">
+      <div id="trBadge" class="tr-badge">⬇</div>
+      <div class="tr-body">
+        <div class="tr-head">
+          <div id="trSource" class="ellipsis">Steam • Baixando</div>
+          <div id="trPct">0%</div>
+        </div>
+        <div id="trItem" class="ellipsis">Arquivo</div>
+        <div class="prog-track" style="height:4px"><div id="trBar" class="prog-fill"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const I18N = {
+  "pt-BR": {
+    playing: "Tocando", paused: "Pausado", desk: "Área de Trabalho", app: "Modo App",
+    autoDesk: "Auto • Desk", autoApp: "Auto • App", deskSub: "Área de Trabalho • Central Rápida",
+    noMedia: "Nenhuma mídia ativa", noArtist: "Reproduza música no navegador ou player",
+    lyrics: "♪ Letra", muted: "Mudo", now: "Agora", searching: "Buscando letra...", notFound: "Letra não encontrada",
+    TransferDownloading: "Baixando", TransferExtracting: "Extraindo", TransferCompressing: "Compactando",
+    TransferCopying: "Copiando", TransferInstalling: "Instalando"
+  },
+  "en": {
+    playing: "Playing", paused: "Paused", desk: "Desktop", app: "App Mode",
+    autoDesk: "Auto • Desk", autoApp: "Auto • App", deskSub: "Desktop • Quick Control",
+    noMedia: "No active media", noArtist: "Play music in your browser or player",
+    lyrics: "♪ Lyrics", muted: "Muted", now: "Now", searching: "Searching lyrics...", notFound: "Lyrics not found",
+    TransferDownloading: "Downloading", TransferExtracting: "Extracting", TransferCompressing: "Compressing",
+    TransferCopying: "Copying", TransferInstalling: "Installing"
+  },
+  "es": {
+    playing: "Reproduciendo", paused: "Pausado", desk: "Escritorio", app: "Modo App",
+    autoDesk: "Auto • Escr", autoApp: "Auto • App", deskSub: "Escritorio • Control Rápido",
+    noMedia: "Sin multimedia activa", noArtist: "Reproduce música en tu navegador o reproductor",
+    lyrics: "♪ Letra", muted: "Silencio", now: "Ahora", searching: "Buscando letra...", notFound: "Letra no encontrada",
+    TransferDownloading: "Descargando", TransferExtracting: "Extrayendo", TransferCompressing: "Comprimiendo",
+    TransferCopying: "Copiando", TransferInstalling: "Instalando"
+  }
+};
+
+function send(action, value = null) {
+  if (window.ipc) window.ipc.postMessage(JSON.stringify({ action, value }));
+}
+
+let state = {
+  settings: { glassOpacityPercent: 32, language: "pt-BR", showClockInAppMode: false, showWeatherNextToClock: false, showTransferProgress: true, transferDisplayStyle: "Normal" },
+  media: { hasMedia: false, isPlaying: false, title: "", artist: "", sourceApp: "", thumbnailDataUrl: null, positionSec: 0, durationSec: 0, updatedUnixMs: 0 },
+  weather: { hasData: false, temperatureText: "", conditionGlyph: "☀", accentHex: "#FDE047" },
+  transfer: { isActive: false, sourceApp: "", actionKey: "TransferDownloading", itemName: "", percent: 0 },
+  lyrics: { found: false, isSynced: false, lines: [] },
+  desktopMode: false, modePref: "auto", startup: false, volume: 50, muted: false,
+  expanded: false, pinned: false, lyricsEnabled: false,
+  notifActive: false, notifRemain: 0
+};
+
+const T = (k) => (I18N[state.settings.language] || I18N["pt-BR"])[k] || k;
+
+// Spring physics state (60-120fps)
+const mkSpring = (v) => ({ v, t: v, vel: 0 });
+const sW = mkSpring(224), sH = mkSpring(34), sY = mkSpring(6), sR = mkSpring(17), sScale = mkSpring(1);
+let lastRectSent = "";
+
+function stepSpring(s, dt, k, d) {
+  const f = -k * (s.v - s.t) - d * s.vel;
+  s.vel += f * dt;
+  s.v += s.vel * dt;
+  if (Math.abs(s.v - s.t) < 0.08 && Math.abs(s.vel) < 0.08) { s.v = s.t; s.vel = 0; }
+}
+
+function getEffectiveDesktop() {
+  if (state.modePref === "desktop") return true;
+  if (state.modePref === "app") return false;
+  return state.desktopMode;
+}
+
+function computeTargets() {
+  const desk = getEffectiveDesktop();
+  const hasWeather = state.settings.showWeatherNextToClock && state.weather.hasData;
+  const trActive = state.settings.showTransferProgress && state.transfer.isActive;
+  const trStyle = state.settings.transferDisplayStyle;
+  const trInline = trActive && trStyle === "InlinePill";
+  const trCard = !state.notifActive && !state.expanded && trActive && !trInline;
+
+  if (state.notifActive) return { w: 428, h: 86, y: desk ? 14 : 10, r: 26, view: "notifView" };
+  if (state.expanded) return { w: 492 + (hasWeather ? 44 : 0), h: state.lyricsEnabled ? 268 : 206, y: desk ? 14 : 8, r: 28, view: "expView" };
+  if (trCard) {
+    const compact = trStyle === "CompactBar";
+    return { w: compact ? 332 : 408, h: compact ? 46 : 64, y: desk ? 14 : 8, r: compact ? 23 : 26, view: "transferView" };
+  }
+  if (desk) {
+    return {
+      w: (state.lyricsEnabled ? 430 : 356) + (hasWeather ? 52 : 0) + (trInline ? 105 : 0),
+      h: state.lyricsEnabled ? 66 : 52, y: 14, r: state.lyricsEnabled ? 30 : 26, view: "deskView"
+    };
+  }
+  return {
+    w: (state.lyricsEnabled ? 368 : 224) + (state.settings.showClockInAppMode ? 44 : 0) + (hasWeather ? 50 : 0) + (trInline ? 105 : 0),
+    h: state.lyricsEnabled ? 36 : 34, y: 6, r: state.lyricsEnabled ? 18 : 17, view: "appView"
+  };
+}
+
+let activeViewId = "appView";
+function syncViews(viewId) {
+  if (activeViewId === viewId) return;
+  activeViewId = viewId;
+  for (const id of ["appView", "deskView", "expView", "notifView", "transferView"]) {
+    document.getElementById(id).classList.toggle("active", id === viewId);
+  }
+}
+
+const island = document.getElementById("island");
+const sheen = document.getElementById("sheen");
+let hoverTimer = null, collapseTimer = null;
+
+island.addEventListener("mouseenter", () => {
+  clearTimeout(collapseTimer);
+  sheen.style.opacity = "0.85";
+  if (!state.expanded && !state.notifActive) {
+    hoverTimer = setTimeout(() => { state.expanded = true; }, 65);
+  }
+});
+island.addEventListener("mousemove", (e) => {
+  const r = island.getBoundingClientRect();
+  sheen.style.transform = `translate(${e.clientX - r.left - 95}px, ${e.clientY - r.top - 65}px)`;
+});
+island.addEventListener("mouseleave", () => {
+  clearTimeout(hoverTimer);
+  sheen.style.opacity = "0";
+  if (state.expanded && !state.pinned) {
+    collapseTimer = setTimeout(() => { state.expanded = false; }, 360);
+  }
+});
+island.addEventListener("click", () => {
+  if (!state.expanded && !state.notifActive) {
+    clearTimeout(hoverTimer);
+    state.expanded = true;
+  }
+});
+
+function togglePin() {
+  state.pinned = !state.pinned;
+  document.getElementById("btnPin").classList.toggle("active-blue", state.pinned);
+}
+function toggleLyrics() {
+  state.lyricsEnabled = !state.lyricsEnabled;
+  document.getElementById("btnLyrics").classList.toggle("active-blue", state.lyricsEnabled);
+  document.getElementById("lyricsBox").style.display = state.lyricsEnabled ? "block" : "none";
+  document.getElementById("appInlineLyric").style.display = state.lyricsEnabled ? "block" : "none";
+  document.getElementById("deskLyric").style.display = state.lyricsEnabled ? "block" : "none";
+  if (state.lyricsEnabled && state.media.hasMedia) {
+    send("fetchLyrics", { title: state.media.title, artist: state.media.artist, durationSec: state.media.durationSec });
+  }
+}
+function cycleMode() {
+  state.modePref = state.modePref === "auto" ? "desktop" : (state.modePref === "desktop" ? "app" : "auto");
+  renderStaticTexts();
+}
+function dismissNotif() { state.notifActive = false; }
+
+let lastLyricIdx = -999, lastLyricText = "";
+function updateLyricLine(posSec) {
+  if (!state.lyricsEnabled) return;
+  let cur = T("notFound"), nxt = "", idx = -1;
+  if (state.lyrics.found && state.lyrics.lines.length > 0) {
+    if (!state.lyrics.isSynced) {
+      cur = state.lyrics.lines[0].text;
+      nxt = state.lyrics.lines[1]?.text || "";
+      idx = 0;
+    } else {
+      const target = posSec + 0.25;
+      for (let i = 0; i < state.lyrics.lines.length; i++) {
+        if (state.lyrics.lines[i].timeSec <= target) idx = i; else break;
+      }
+      if (idx < 0) { cur = "♪ •••"; nxt = state.lyrics.lines[0].text; }
+      else { cur = state.lyrics.lines[idx].text; nxt = state.lyrics.lines[idx + 1]?.text || ""; }
+    }
+  }
+  if (idx === lastLyricIdx && cur === lastLyricText) return;
+  lastLyricIdx = idx;
+  const prev = lastLyricText;
+  lastLyricText = cur;
+
+  document.getElementById("appInlineLyric").textContent = "• " + cur;
+  document.getElementById("deskLyric").textContent = "♪ " + cur;
+  document.getElementById("lyricNext").textContent = nxt;
+
+  const outEl = document.getElementById("lyricOut");
+  const inEl = document.getElementById("lyricIn");
+  outEl.style.transition = "none";
+  inEl.style.transition = "none";
+  outEl.textContent = prev;
+  outEl.style.opacity = prev ? "1" : "0";
+  outEl.style.transform = "translateY(0px) scale(1)";
+  inEl.textContent = cur;
+  inEl.style.opacity = "0";
+  inEl.style.transform = "translateY(11px) scale(0.95)";
+  void inEl.offsetWidth;
+  outEl.style.transition = "";
+  inEl.style.transition = "";
+  outEl.style.opacity = "0";
+  outEl.style.transform = "translateY(-10px) scale(0.96)";
+  inEl.style.opacity = "1";
+  inEl.style.transform = "translateY(0px) scale(1)";
+}
+
+function fmtTime(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return `${m}:${s < 10 ? "0" : ""}${s}`;
+}
+
+function applyGlassOpacity() {
+  const pct = Math.max(10, Math.min(95, state.settings.glassOpacityPercent || 32)) / 100;
+  const mid = Math.max(0.07, pct * 0.78);
+  island.style.background = `linear-gradient(135deg, rgba(20,27,44,${pct.toFixed(2)}) 0%, rgba(11,16,27,${mid.toFixed(2)}) 52%, rgba(24,34,54,${pct.toFixed(2)}) 100%)`;
+}
+
+function renderStaticTexts() {
+  const desk = getEffectiveDesktop();
+  document.getElementById("btnLyrics").textContent = T("lyrics");
+  document.getElementById("btnMode").textContent =
+    state.modePref === "desktop" ? T("desk") : (state.modePref === "app" ? T("app") : (desk ? T("autoDesk") : T("autoApp")));
+  document.getElementById("btnStartup").classList.toggle("active-green", state.startup);
+
+  const m = state.media;
+  const playGlyph = m.isPlaying ? "⏸" : "▶";
+  document.getElementById("playBtn").textContent = playGlyph;
+  document.getElementById("deskPlayBtn").textContent = playGlyph;
+
+  if (m.hasMedia) {
+    document.getElementById("appTitle").textContent = m.title;
+    document.getElementById("deskTitle").textContent = m.title;
+    document.getElementById("deskSub").textContent = `${m.artist} • ${m.sourceApp}`;
+    document.getElementById("expTitle").textContent = m.title;
+    document.getElementById("expArtist").textContent = m.artist;
+    document.getElementById("expSource").textContent = `${m.sourceApp} • ${m.isPlaying ? T("playing") : T("paused")}`;
+    document.getElementById("statusDot").style.background = m.isPlaying ? "#4ade80" : "#fbbf24";
+  } else {
+    document.getElementById("appTitle").textContent = "Dynamic Island";
+    document.getElementById("deskTitle").textContent = "Dynamic Island";
+    document.getElementById("deskSub").textContent = T("deskSub");
+    document.getElementById("expTitle").textContent = T("noMedia");
+    document.getElementById("expArtist").textContent = T("noArtist");
+    document.getElementById("expSource").textContent = desk ? T("desk") : T("app");
+    document.getElementById("statusDot").style.background = "#38bdf8";
+  }
+
+  for (const [id, fb] of [["appArt","♪"], ["deskArt","♪"], ["expArt","♫"]]) {
+    const el = document.getElementById(id);
+    if (m.thumbnailDataUrl) el.innerHTML = `<img src="${m.thumbnailDataUrl}" />`;
+    else el.textContent = fb;
+  }
+
+  // Weather
+  const showW = state.settings.showWeatherNextToClock && state.weather.hasData;
+  for (const [p, g, t] of [["appWeather","appWG","appWT"], ["deskWeather","deskWG","deskWT"], ["expWeather","expWG","expWT"]]) {
+    const el = document.getElementById(p);
+    el.style.display = showW ? "flex" : "none";
+    if (showW) {
+      document.getElementById(g).textContent = state.weather.conditionGlyph;
+      document.getElementById(g).style.color = state.weather.accentHex || "#FDE047";
+      document.getElementById(t).textContent = state.weather.temperatureText;
+    }
+  }
+  document.getElementById("appClock").style.display = state.settings.showClockInAppMode ? "block" : "none";
+
+  // Volume
+  document.getElementById("volSlider").value = state.volume;
+  document.getElementById("volPct").textContent = state.muted ? T("muted") : `${state.volume}%`;
+  document.getElementById("muteBtn").textContent = (state.muted || state.volume <= 0) ? "🔇" : "🔊";
+
+  // Transfer
+  const trActive = state.settings.showTransferProgress && state.transfer.isActive;
+  const trStyle = state.settings.transferDisplayStyle;
+  const pctInt = Math.round(state.transfer.percent || 0);
+  const inlineStr = `${state.transfer.sourceApp} ${pctInt}%`;
+  document.getElementById("appInlineTransfer").style.display = (trActive && trStyle === "InlinePill") ? "block" : "none";
+  document.getElementById("appInlineTransfer").textContent = "• " + inlineStr;
+  document.getElementById("deskTransferBadge").style.display = (trActive && trStyle === "InlinePill") ? "block" : "none";
+  document.getElementById("deskTransferBadge").textContent = inlineStr;
+  if (trActive) {
+    const compact = trStyle === "CompactBar";
+    document.getElementById("trPct").textContent = `${pctInt}%`;
+    document.getElementById("trBar").style.transform = `scaleX(${Math.max(0, Math.min(1, state.transfer.percent / 100))})`;
+    document.getElementById("trSource").textContent = compact
+      ? `${state.transfer.sourceApp} • ${state.transfer.itemName}`
+      : `${state.transfer.sourceApp} • ${T(state.transfer.actionKey)}`;
+    document.getElementById("trItem").style.display = compact ? "none" : "block";
+    document.getElementById("trItem").textContent = state.transfer.itemName;
+    const badge = document.getElementById("trBadge");
+    badge.style.width = compact ? "26px" : "34px";
+    badge.style.height = compact ? "26px" : "34px";
+  }
+}
+
+window.__onRustEvent = (msg) => {
+  if (msg.type === "state") {
+    const prevKey = `${state.media.title}|${state.media.artist}`;
+    state.settings = msg.settings;
+    state.media = msg.media;
+    state.weather = msg.weather;
+    state.transfer = msg.transfer;
+    state.desktopMode = msg.desktopMode;
+    state.startup = msg.startup;
+    state.volume = msg.volume;
+    state.muted = msg.muted;
+    applyGlassOpacity();
+    renderStaticTexts();
+
+    const newKey = `${state.media.title}|${state.media.artist}`;
+    if (state.lyricsEnabled && state.media.hasMedia && newKey !== prevKey) {
+      state.lyrics = { found: false, isSynced: false, lines: [] };
+      lastLyricIdx = -999;
+      send("fetchLyrics", { title: state.media.title, artist: state.media.artist, durationSec: state.media.durationSec });
+    }
+  } else if (msg.type === "lyrics") {
+    state.lyrics = msg.lyrics;
+    lastLyricIdx = -999;
+  } else if (msg.type === "notification") {
+    const n = msg.notification;
+    document.getElementById("notifApp").textContent = `${n.appName} • ${T("now")}`;
+    document.getElementById("notifTitle").textContent = n.title;
+    document.getElementById("notifBody").textContent = n.body || "";
+    const badge = document.getElementById("notifBadge");
+    badge.innerHTML = n.iconDataUrl ? `<img src="${n.iconDataUrl}" />` : "🔔";
+    state.notifActive = true;
+    state.notifRemain = 4.0;
+    sScale.v = 1.04; sScale.t = 1.0;
+  } else if (msg.type === "pulse") {
+    sScale.v = 1.06; sScale.t = 1.0;
+  }
+};
+
+// 60-120fps main animation loop
+let lastTs = performance.now(), eqAccum = 0;
+function loop(ts) {
+  const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+  lastTs = ts;
+
+  const target = computeTargets();
+  const opening = state.expanded || state.notifActive;
+  const k = opening ? 250 : 275, d = opening ? 23 : 28;
+  sW.t = target.w; sH.t = target.h; sY.t = target.y; sR.t = target.r;
+  stepSpring(sW, dt, k, d);
+  stepSpring(sH, dt, k, d);
+  stepSpring(sY, dt, k, d);
+  stepSpring(sR, dt, k, d);
+  stepSpring(sScale, dt, 400, 28);
+
+  island.style.width = `${sW.v.toFixed(1)}px`;
+  island.style.height = `${sH.v.toFixed(1)}px`;
+  island.style.borderRadius = `${sR.v.toFixed(1)}px`;
+  island.style.transform = `translateY(${sY.v.toFixed(1)}px) scale(${sScale.v.toFixed(4)})`;
+  syncViews(target.view);
+
+  // Report live pill rect to Rust for click-through outside pill
+  const rectKey = `${Math.round(sW.v)},${Math.round(sH.v)},${Math.round(sY.v)}`;
+  if (rectKey !== lastRectSent) {
+    lastRectSent = rectKey;
+    send("pillRect", { w: sW.v, h: sH.v, y: sY.v });
+  }
+
+  // Clock
+  const now = new Date();
+  const hm = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+  document.getElementById("appClock").textContent = hm;
+  document.getElementById("deskClock").textContent = hm;
+  document.getElementById("expClock").textContent = hm;
+
+  // Timeline & Lyrics
+  if (state.media.hasMedia && state.media.durationSec > 0) {
+    let pos = state.media.positionSec;
+    if (state.media.isPlaying && state.media.updatedUnixMs > 0) {
+      pos += Math.max(0, (Date.now() - state.media.updatedUnixMs) / 1000);
+    }
+    pos = Math.min(state.media.durationSec, Math.max(0, pos));
+    document.getElementById("elapsed").textContent = fmtTime(pos);
+    document.getElementById("duration").textContent = fmtTime(state.media.durationSec);
+    document.getElementById("progFill").style.transform = `scaleX(${(pos / state.media.durationSec).toFixed(4)})`;
+    updateLyricLine(pos);
+  }
+
+  // Equalizer bars
+  eqAccum += dt;
+  if (eqAccum >= 0.14) {
+    eqAccum = 0;
+    const playing = state.media.isPlaying;
+    document.querySelectorAll(".eq span").forEach((bar) => {
+      const h = playing ? (24 + Math.random() * 76) : 22;
+      bar.style.height = `${h}%`;
+    });
+  }
+
+  // 4s Notification countdown
+  if (state.notifActive) {
+    state.notifRemain -= dt;
+    document.getElementById("notifBar").style.transform = `scaleX(${Math.max(0, state.notifRemain / 4.0).toFixed(4)})`;
+    if (state.notifRemain <= 0) state.notifActive = false;
+  }
+
+  requestAnimationFrame(loop);
+}
+
+applyGlassOpacity();
+renderStaticTexts();
+requestAnimationFrame(loop);
+send("ready");
+</script>
+</body>
+</html>

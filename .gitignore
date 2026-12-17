@@ -1,0 +1,5 @@
+target/
+installer/target/
+*.pdb
+*.log
+DynamicIslandRust-Setup.exe
