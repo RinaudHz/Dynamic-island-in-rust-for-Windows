@@ -8,112 +8,200 @@
     width: 100%; height: 100%; overflow: hidden; background: transparent;
     font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: #fff;
   }
-  .card {
-    margin: 14px; padding: 22px 24px 20px; border-radius: 26px;
-    background: linear-gradient(145deg, rgba(15,22,40,0.95), rgba(8,12,23,0.94), rgba(21,29,50,0.95));
-    border: 1.25px solid rgba(255,255,255,0.34);
-    box-shadow: 0 18px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.35);
+  .shell {
+    width: 100vw; height: 100vh; padding: 12px; display: flex;
   }
-  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .card {
+    flex: 1; display: flex; flex-direction: column; overflow: hidden;
+    padding: 20px 22px 18px; border-radius: 26px;
+    background: linear-gradient(145deg, rgba(15,22,40,0.96), rgba(8,12,23,0.95), rgba(21,29,50,0.96));
+    border: 1.25px solid rgba(255,255,255,0.34);
+    box-shadow: 0 14px 32px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.35);
+  }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-shrink: 0; }
   .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 10px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); font-size: 10px; font-weight: 700; color: #bae6fd; }
   .badge i { width: 6px; height: 6px; border-radius: 50%; background: #7dd3fc; display: block; }
   .close { width: 28px; height: 28px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.24); background: rgba(255,255,255,0.1); color: #fff; cursor: pointer; }
   .close:hover { background: rgba(248,113,113,0.35); }
-  h1 { font-size: 20px; font-weight: 700; }
-  .sub { font-size: 12px; color: rgba(255,255,255,0.68); margin: 3px 0 14px; }
-  .box { border-radius: 15px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); padding: 12px 15px; margin-bottom: 10px; }
+  h1 { font-size: 19px; font-weight: 700; flex-shrink: 0; }
+  .sub { font-size: 11.5px; color: rgba(255,255,255,0.66); margin: 2px 0 12px; flex-shrink: 0; }
+
+  .scroll-body {
+    flex: 1; overflow-y: auto; padding-right: 4px; margin-right: -4px;
+  }
+  .scroll-body::-webkit-scrollbar { width: 5px; }
+  .scroll-body::-webkit-scrollbar-track { background: transparent; }
+  .scroll-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 4px; }
+
+  .box { border-radius: 15px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); padding: 11px 14px; margin-bottom: 9px; }
   .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-  .lbl { font-size: 13px; font-weight: 600; }
-  .desc { font-size: 11px; color: rgba(255,255,255,0.58); margin-top: 2px; }
+  .lbl { font-size: 12.5px; font-weight: 600; }
+  .desc { font-size: 10.5px; color: rgba(255,255,255,0.58); margin-top: 2px; }
   .pct { padding: 2px 8px; border-radius: 8px; background: rgba(56,189,248,0.2); border: 1px solid rgba(125,211,252,0.4); color: #bae6fd; font-size: 11.5px; font-weight: 700; }
-  input[type=range] { -webkit-appearance: none; width: 100%; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.22); margin: 10px 0 4px; cursor: pointer; }
+  input[type=range] { -webkit-appearance: none; width: 100%; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.22); margin: 9px 0 4px; cursor: pointer; }
   input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
   .scale-labels { display: flex; justify-content: space-between; font-size: 10px; color: rgba(255,255,255,0.48); }
-  .pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 9px; }
-  .pill { height: 32px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.09); color: rgba(255,255,255,0.88); font-size: 11.5px; font-weight: 600; cursor: pointer; }
+  .pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .pill { height: 31px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.09); color: rgba(255,255,255,0.88); font-size: 11.5px; font-weight: 600; cursor: pointer; }
   .pill.active { background: rgba(56,189,248,0.42); border-color: rgba(186,230,253,0.85); color: #fff; }
+
+  /* 17-Theme Swatch Grid */
+  .theme-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 9px;
+  }
+  .theme-card {
+    display: flex; align-items: center; gap: 7px; padding: 6px 8px;
+    border-radius: 11px; border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.06); color: #fff; cursor: pointer;
+    font-size: 11px; font-weight: 600; text-align: left;
+    transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease;
+  }
+  .theme-card:hover { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.42); }
+  .theme-card.active { background: rgba(56,189,248,0.28); border-color: #7dd3fc; box-shadow: 0 0 0 1px rgba(125,211,252,0.5); }
+  .swatch { width: 18px; height: 18px; border-radius: 6px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.4); }
+  .tname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
   .sw { width: 40px; height: 22px; border-radius: 11px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); position: relative; cursor: pointer; flex-shrink: 0; transition: background 0.18s; }
   .sw::after { content: ""; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: #fff; top: 2px; left: 2px; transition: transform 0.18s cubic-bezier(.22,1,.36,1); }
   .sw.on { background: linear-gradient(135deg, #38bdf8, #818cf8); border-color: #7dd3fc; }
   .sw.on::after { transform: translateX(18px); }
-  .done { width: 100%; height: 42px; margin-top: 6px; border-radius: 14px; border: 1px solid #fff; background: linear-gradient(135deg, #fff, #e0f2fe, #c7d2fe); color: #080d1a; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+
+  .footer { padding-top: 10px; flex-shrink: 0; }
+  .done { width: 100%; height: 42px; border-radius: 14px; border: 1px solid #fff; background: linear-gradient(135deg, #fff, #e0f2fe, #c7d2fe); color: #080d1a; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+  .done:hover { opacity: 0.94; }
 </style>
 </head>
 <body>
-<div class="card">
-  <div class="top">
-    <div class="badge"><i></i><span id="sBadge">CONFIGURAÇÕES • RUST</span></div>
-    <button class="close" onclick="send('closeSettings')">✕</button>
-  </div>
-  <h1 id="sTitle">Personalizar Dynamic Island</h1>
-  <div id="sSub" class="sub">Ajuste a transparência, idioma, clima e progresso em tempo real</div>
-
-  <div class="box">
-    <div class="row">
-      <div id="sGlassLbl" class="lbl">Efeito Translúcido (Vidro)</div>
-      <div id="sPct" class="pct">32%</div>
+<div class="shell">
+  <div class="card">
+    <div class="top">
+      <div class="badge"><i></i><span>CONFIGURAÇÕES • RUST</span></div>
+      <button class="close" onclick="send('closeSettings')">✕</button>
     </div>
-    <input id="sOpacity" type="range" min="10" max="95" value="32" oninput="setOpacity(Number(this.value))" />
-    <div class="scale-labels"><span id="sClear">Cristalino (10%)</span><span id="sBal">Equilibrado</span><span id="sFrost">Fosco (95%)</span></div>
-  </div>
+    <h1 id="sTitle">Personalizar Dynamic Island</h1>
+    <div id="sSub" class="sub">Ajuste temas, transparência, idioma, clima e progresso em tempo real</div>
 
-  <div class="box">
-    <div id="sLangLbl" class="lbl">Idioma do Aplicativo</div>
-    <div class="pills">
-      <button id="lPt" class="pill" onclick="setLang('pt-BR')">Português (BR)</button>
-      <button id="lEn" class="pill" onclick="setLang('en')">English</button>
-      <button id="lEs" class="pill" onclick="setLang('es')">Español</button>
+    <div class="scroll-body">
+      <!-- Themes (17 themes: Glass, Solid, Gradient, Neon) -->
+      <div class="box">
+        <div class="row">
+          <div id="sThemeLbl" class="lbl">Temas (Vidro, Sólidos &amp; Gradientes)</div>
+          <div id="sThemeCount" class="pct">17</div>
+        </div>
+        <div id="themeGrid" class="theme-grid"></div>
+      </div>
+
+      <!-- Opacity -->
+      <div class="box">
+        <div class="row">
+          <div id="sGlassLbl" class="lbl">Efeito Translúcido (Vidro)</div>
+          <div id="sPct" class="pct">32%</div>
+        </div>
+        <input id="sOpacity" type="range" min="10" max="95" value="32" oninput="setOpacity(Number(this.value))" />
+        <div class="scale-labels"><span id="sClear">Cristalino (10%)</span><span id="sBal">Equilibrado</span><span id="sFrost">Fosco (95%)</span></div>
+      </div>
+
+      <!-- Language -->
+      <div class="box">
+        <div id="sLangLbl" class="lbl">Idioma do Aplicativo</div>
+        <div class="pills">
+          <button id="lPt" class="pill" onclick="setLang('pt-BR')">Português (BR)</button>
+          <button id="lEn" class="pill" onclick="setLang('en')">English</button>
+          <button id="lEs" class="pill" onclick="setLang('es')">Español</button>
+        </div>
+      </div>
+
+      <!-- Clock in App Mode -->
+      <div class="box row">
+        <div><div id="sClockLbl" class="lbl">Mostrar relógio no Modo App</div><div id="sClockDesc" class="desc">Exibe a hora atual na pílula compacta</div></div>
+        <div id="swClock" class="sw" onclick="toggle('showClockInAppMode')"></div>
+      </div>
+
+      <!-- Weather -->
+      <div class="box row">
+        <div><div id="sWeatherLbl" class="lbl">Clima dinâmico ao lado do horário</div><div id="sWeatherDesc" class="desc">Ícone de clima e temperatura da sua região</div></div>
+        <div id="swWeather" class="sw" onclick="toggle('showWeatherNextToClock')"></div>
+      </div>
+
+      <!-- Downloads / Extractions -->
+      <div class="box">
+        <div class="row">
+          <div><div id="sTrLbl" class="lbl">Progresso de downloads e extrações</div><div id="sTrDesc" class="desc">Steam, WinRAR, 7-Zip e Explorer</div></div>
+          <div id="swTr" class="sw" onclick="toggle('showTransferProgress')"></div>
+        </div>
+        <div class="pills" id="trPills">
+          <button id="stNorm" class="pill" onclick="setTrStyle('Normal')">Padrão</button>
+          <button id="stComp" class="pill" onclick="setTrStyle('CompactBar')">Barra menor</button>
+          <button id="stPill" class="pill" onclick="setTrStyle('InlinePill')">Na pílula</button>
+        </div>
+      </div>
+
+      <!-- Startup -->
+      <div class="box row" style="margin-bottom:2px">
+        <div><div id="sStartLbl" class="lbl">Iniciar junto com o Windows</div><div id="sStartDesc" class="desc">Abre automaticamente ao ligar o PC</div></div>
+        <div id="swStart" class="sw" onclick="send('toggleStartup')"></div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <button id="sDone" class="done" onclick="send('closeSettings')">Concluído</button>
     </div>
   </div>
-
-  <div class="box row">
-    <div><div id="sClockLbl" class="lbl">Mostrar relógio no Modo App</div><div id="sClockDesc" class="desc">Exibe a hora atual na pílula compacta</div></div>
-    <div id="swClock" class="sw" onclick="toggle('showClockInAppMode')"></div>
-  </div>
-
-  <div class="box row">
-    <div><div id="sWeatherLbl" class="lbl">Clima dinâmico ao lado do horário</div><div id="sWeatherDesc" class="desc">Ícone de clima e temperatura da sua região</div></div>
-    <div id="swWeather" class="sw" onclick="toggle('showWeatherNextToClock')"></div>
-  </div>
-
-  <div class="box">
-    <div class="row">
-      <div><div id="sTrLbl" class="lbl">Progresso de downloads e extrações</div><div id="sTrDesc" class="desc">Steam, WinRAR, 7-Zip e Explorer</div></div>
-      <div id="swTr" class="sw" onclick="toggle('showTransferProgress')"></div>
-    </div>
-    <div class="pills" id="trPills">
-      <button id="stNorm" class="pill" onclick="setTrStyle('Normal')">Padrão</button>
-      <button id="stComp" class="pill" onclick="setTrStyle('CompactBar')">Barra menor</button>
-      <button id="stPill" class="pill" onclick="setTrStyle('InlinePill')">Na pílula</button>
-    </div>
-  </div>
-
-  <div class="box row">
-    <div><div id="sStartLbl" class="lbl">Iniciar junto com o Windows</div><div id="sStartDesc" class="desc">Abre automaticamente ao ligar o PC</div></div>
-    <div id="swStart" class="sw" onclick="send('toggleStartup')"></div>
-  </div>
-
-  <button id="sDone" class="done" onclick="send('closeSettings')">Concluído</button>
 </div>
 
 <script>
+const THEMES = [
+  { id: "liquid-glass", name: "Liquid Glass", swatch: "linear-gradient(135deg,#1e3a5f,#38bdf8,#a78bfa)" },
+  { id: "obsidian", name: "Obsidian", swatch: "#0a0b0f" },
+  { id: "midnight", name: "Midnight", swatch: "#0f1b38" },
+  { id: "slate-solid", name: "Slate", swatch: "#242b38" },
+  { id: "crimson-solid", name: "Crimson", swatch: "#4c0f1e" },
+  { id: "emerald-solid", name: "Emerald", swatch: "#0b3628" },
+  { id: "royal-solid", name: "Royal Indigo", swatch: "#23195c" },
+  { id: "arctic-white", name: "Arctic Frost", swatch: "linear-gradient(135deg,#f8fafc,#cbd5e1)" },
+  { id: "aurora", name: "Aurora", swatch: "linear-gradient(135deg,#06b6d4,#10b981,#8b5cf6)" },
+  { id: "sunset", name: "Sunset", swatch: "linear-gradient(135deg,#f97316,#ec4899,#7c3aed)" },
+  { id: "oceanic", name: "Oceanic", swatch: "linear-gradient(135deg,#0284c7,#06b6d4,#38bdf8)" },
+  { id: "cyberpunk", name: "Cyberpunk", swatch: "linear-gradient(135deg,#ec4899,#8b5cf6,#06b6d4)" },
+  { id: "sakura", name: "Sakura", swatch: "linear-gradient(135deg,#f472b6,#c084fc)" },
+  { id: "gold-luxury", name: "Gold Noir", swatch: "linear-gradient(135deg,#181512,#ca8a04,#fde047)" },
+  { id: "nebula", name: "Nebula", swatch: "linear-gradient(135deg,#312e81,#7e22ce,#ec4899)" },
+  { id: "forest-mist", name: "Forest Mist", swatch: "linear-gradient(135deg,#064e3b,#059669,#34d399)" },
+  { id: "lava-ember", name: "Lava Ember", swatch: "linear-gradient(135deg,#450a0a,#dc2626,#f59e0b)" }
+];
+
 const L = {
-  "pt-BR": { title:"Personalizar Dynamic Island", sub:"Ajuste a transparência, idioma, clima e progresso em tempo real", glass:"Efeito Translúcido (Vidro)", clear:"Cristalino (10%)", bal:"Equilibrado", frost:"Fosco (95%)", lang:"Idioma do Aplicativo", clock:"Mostrar relógio no Modo App", clockD:"Exibe a hora atual na pílula compacta", weather:"Clima dinâmico ao lado do horário", weatherD:"Ícone de clima e temperatura da sua região", tr:"Progresso de downloads e extrações", trD:"Steam, WinRAR, 7-Zip e Explorer", norm:"Padrão", comp:"Barra menor", pill:"Na pílula", start:"Iniciar junto com o Windows", startD:"Abre automaticamente ao ligar o PC", done:"Concluído" },
-  "en": { title:"Customize Dynamic Island", sub:"Adjust glass translucency, language, weather & progress live", glass:"Translucent Glass Effect", clear:"Crystal (10%)", bal:"Balanced", frost:"Frosted (95%)", lang:"Application Language", clock:"Show clock in App Mode", clockD:"Displays the current time in the compact pill", weather:"Dynamic weather next to clock", weatherD:"Live weather icon and temperature for your region", tr:"Download & extraction progress", trD:"Steam, WinRAR, 7-Zip & Explorer", norm:"Standard", comp:"Smaller bar", pill:"In pill", start:"Start with Windows", startD:"Launches automatically when your PC starts", done:"Done" },
-  "es": { title:"Personalizar Dynamic Island", sub:"Ajusta la translucidez, idioma, clima y progreso en tiempo real", glass:"Efecto Translúcido (Vidrio)", clear:"Cristalino (10%)", bal:"Equilibrado", frost:"Esmerilado (95%)", lang:"Idioma de la Aplicación", clock:"Mostrar reloj en Modo App", clockD:"Muestra la hora actual en la píldora compacta", weather:"Clima dinámico junto a la hora", weatherD:"Icono del clima y temperatura de tu región", tr:"Progreso de descargas y extracciones", trD:"Steam, WinRAR, 7-Zip y Explorer", norm:"Estándar", comp:"Barra menor", pill:"En píldora", start:"Iniciar junto con Windows", startD:"Se abre automáticamente al encender el PC", done:"Listo" }
+  "pt-BR": { title:"Personalizar Dynamic Island", sub:"Ajuste temas, transparência, idioma, clima e progresso em tempo real", theme:"Temas (Vidro, Sólidos & Gradientes)", glass:"Efeito Translúcido (Vidro)", clear:"Cristalino (10%)", bal:"Equilibrado", frost:"Fosco (95%)", lang:"Idioma do Aplicativo", clock:"Mostrar relógio no Modo App", clockD:"Exibe a hora atual na pílula compacta", weather:"Clima dinâmico ao lado do horário", weatherD:"Ícone de clima e temperatura da sua região", tr:"Progresso de downloads e extrações", trD:"Steam, WinRAR, 7-Zip e Explorer", norm:"Padrão", comp:"Barra menor", pill:"Na pílula", start:"Iniciar junto com o Windows", startD:"Abre automaticamente ao ligar o PC", done:"Concluído" },
+  "en": { title:"Customize Dynamic Island", sub:"Adjust themes, translucency, language, weather & progress live", theme:"Themes (Glass, Solid & Gradients)", glass:"Translucent Glass Effect", clear:"Crystal (10%)", bal:"Balanced", frost:"Frosted (95%)", lang:"Application Language", clock:"Show clock in App Mode", clockD:"Displays the current time in the compact pill", weather:"Dynamic weather next to clock", weatherD:"Live weather icon and temperature for your region", tr:"Download & extraction progress", trD:"Steam, WinRAR, 7-Zip & Explorer", norm:"Standard", comp:"Smaller bar", pill:"In pill", start:"Start with Windows", startD:"Launches automatically when your PC starts", done:"Done" },
+  "es": { title:"Personalizar Dynamic Island", sub:"Ajusta temas, translucidez, idioma, clima y progreso en tiempo real", theme:"Temas (Vidrio, Sólidos y Degradados)", glass:"Efecto Translúcido (Vidrio)", clear:"Cristalino (10%)", bal:"Equilibrado", frost:"Esmerilado (95%)", lang:"Idioma de la Aplicación", clock:"Mostrar reloj en Modo App", clockD:"Muestra la hora actual en la píldora compacta", weather:"Clima dinámico junto a la hora", weatherD:"Icono del clima y temperatura de tu región", tr:"Progreso de descargas y extracciones", trD:"Steam, WinRAR, 7-Zip y Explorer", norm:"Estándar", comp:"Barra menor", pill:"En píldora", start:"Iniciar junto con Windows", startD:"Se abre automáticamente al encender el PC", done:"Listo" }
 };
-let cur = { glassOpacityPercent: 32, language: "pt-BR", showClockInAppMode: false, showWeatherNextToClock: false, showTransferProgress: true, transferDisplayStyle: "Normal" };
+
+let cur = { glassOpacityPercent: 32, language: "pt-BR", theme: "liquid-glass", showClockInAppMode: false, showWeatherNextToClock: false, showTransferProgress: true, transferDisplayStyle: "Normal" };
 let startup = false;
+
 function send(action, value = null) { if (window.ipc) window.ipc.postMessage(JSON.stringify({ action, value })); }
 function push() { send("updateSettings", cur); render(); }
 function setOpacity(v) { cur.glassOpacityPercent = v; push(); }
 function setLang(l) { cur.language = l; push(); }
+function setTheme(id) { cur.theme = id; push(); }
 function setTrStyle(s) { cur.transferDisplayStyle = s; push(); }
 function toggle(k) { cur[k] = !cur[k]; push(); }
+
+function buildThemeGrid() {
+  const grid = document.getElementById("themeGrid");
+  grid.innerHTML = THEMES.map(th => `
+    <button class="theme-card" id="th_${th.id}" onclick="setTheme('${th.id}')">
+      <span class="swatch" style="background:${th.swatch}"></span>
+      <span class="tname">${th.name}</span>
+    </button>
+  `).join("");
+}
+
 function render() {
   const t = L[cur.language] || L["pt-BR"];
   document.getElementById("sTitle").textContent = t.title;
   document.getElementById("sSub").textContent = t.sub;
+  document.getElementById("sThemeLbl").textContent = t.theme;
   document.getElementById("sGlassLbl").textContent = t.glass;
   document.getElementById("sClear").textContent = t.clear;
   document.getElementById("sBal").textContent = t.bal;
@@ -145,7 +233,14 @@ function render() {
   document.getElementById("stComp").classList.toggle("active", cur.transferDisplayStyle === "CompactBar");
   document.getElementById("stPill").classList.toggle("active", cur.transferDisplayStyle === "InlinePill");
   document.getElementById("trPills").style.opacity = cur.showTransferProgress ? "1" : "0.4";
+
+  for (const th of THEMES) {
+    const el = document.getElementById("th_" + th.id);
+    if (el) el.classList.toggle("active", (cur.theme || "liquid-glass") === th.id);
+  }
 }
+
+buildThemeGrid();
 window.__initSettings = (data) => { cur = data.settings; startup = data.startup; render(); };
 send("settingsReady");
 </script>

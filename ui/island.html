@@ -494,10 +494,36 @@ function fmtTime(sec) {
   return `${m}:${s < 10 ? "0" : ""}${s}`;
 }
 
+const THEME_MAP = {
+  "liquid-glass": { c1: [20,27,44], c2: [11,16,27], c3: [24,34,54], rim: "rgba(255,255,255,0.44)", g1: "rgba(56,189,248,0.38)", g2: "rgba(192,132,252,0.22)", prog: "linear-gradient(90deg,#fff,#7dd3fc,#c4b5fd)", light: false },
+  "obsidian":     { c1: [10,11,15], c2: [8,9,12],   c3: [14,15,20], rim: "rgba(255,255,255,0.22)", g1: "rgba(255,255,255,0.06)", g2: "rgba(255,255,255,0.04)", prog: "linear-gradient(90deg,#e2e8f0,#94a3b8)", light: false },
+  "midnight":     { c1: [13,22,46], c2: [10,17,36], c3: [16,28,58], rim: "rgba(147,197,253,0.4)",  g1: "rgba(59,130,246,0.24)",  g2: "rgba(99,102,241,0.18)",  prog: "linear-gradient(90deg,#93c5fd,#60a5fa,#818cf8)", light: false },
+  "slate-solid":  { c1: [34,40,52], c2: [28,34,44], c3: [38,45,58], rim: "rgba(226,232,240,0.32)", g1: "rgba(148,163,184,0.12)", g2: "rgba(148,163,184,0.08)", prog: "linear-gradient(90deg,#f8fafc,#94a3b8)", light: false },
+  "crimson-solid":{ c1: [68,12,26], c2: [52,9,20],  c3: [82,16,32], rim: "rgba(253,164,175,0.42)", g1: "rgba(244,63,94,0.28)",   g2: "rgba(251,113,133,0.16)", prog: "linear-gradient(90deg,#ffe4e6,#fb7185,#f43f5e)", light: false },
+  "emerald-solid":{ c1: [10,46,34], c2: [8,36,26],  c3: [14,58,42], rim: "rgba(110,231,183,0.42)", g1: "rgba(16,185,129,0.26)",  g2: "rgba(52,211,153,0.16)",  prog: "linear-gradient(90deg,#d1fae5,#34d399,#10b981)", light: false },
+  "royal-solid":  { c1: [32,22,82], c2: [24,16,64], c3: [42,28,104],rim: "rgba(196,181,253,0.45)", g1: "rgba(139,92,246,0.28)",  g2: "rgba(99,102,241,0.2)",   prog: "linear-gradient(90deg,#ede9fe,#a78bfa,#818cf8)", light: false },
+  "arctic-white": { c1: [244,248,255], c2: [228,236,248], c3: [238,244,252], rim: "rgba(255,255,255,0.88)", g1: "rgba(56,189,248,0.2)", g2: "rgba(167,139,250,0.16)", prog: "linear-gradient(90deg,#0284c7,#6366f1)", light: true },
+  "aurora":       { c1: [8,64,78],  c2: [14,76,66], c3: [58,28,96], rim: "rgba(103,232,249,0.52)", g1: "rgba(34,211,238,0.34)",  g2: "rgba(167,139,250,0.32)", prog: "linear-gradient(90deg,#67e8f9,#34d399,#c084fc)", light: false },
+  "sunset":       { c1: [112,38,16],c2: [108,24,62],c3: [68,22,94], rim: "rgba(253,186,116,0.52)", g1: "rgba(251,146,60,0.36)",  g2: "rgba(236,72,153,0.32)",  prog: "linear-gradient(90deg,#fed7aa,#fb923c,#f472b6)", light: false },
+  "oceanic":      { c1: [8,56,98],  c2: [8,74,104], c3: [12,96,124],rim: "rgba(125,211,252,0.55)", g1: "rgba(56,189,248,0.38)",  g2: "rgba(34,211,238,0.28)",  prog: "linear-gradient(90deg,#e0f2fe,#38bdf8,#22d3ee)", light: false },
+  "cyberpunk":    { c1: [86,16,74], c2: [42,14,76], c3: [12,68,94], rim: "rgba(244,114,182,0.68)", g1: "rgba(236,72,153,0.42)",  g2: "rgba(34,211,238,0.42)",  prog: "linear-gradient(90deg,#f472b6,#a855f7,#22d3ee)", light: false },
+  "sakura":       { c1: [104,36,74],c2: [86,32,84], c3: [68,36,102],rim: "rgba(249,168,212,0.55)", g1: "rgba(244,114,182,0.36)", g2: "rgba(192,132,252,0.3)",  prog: "linear-gradient(90deg,#fce7f3,#f472b6,#c084fc)", light: false },
+  "gold-luxury":  { c1: [32,26,16], c2: [22,18,12], c3: [54,40,14], rim: "rgba(253,224,71,0.58)",  g1: "rgba(234,179,8,0.32)",   g2: "rgba(250,204,21,0.22)",  prog: "linear-gradient(90deg,#fef08a,#eab308,#ca8a04)", light: false },
+  "nebula":       { c1: [36,24,86], c2: [74,20,104],c3: [104,24,74],rim: "rgba(216,180,254,0.54)", g1: "rgba(168,85,247,0.38)",  g2: "rgba(236,72,153,0.32)",  prog: "linear-gradient(90deg,#e9d5ff,#a855f7,#ec4899)", light: false },
+  "forest-mist":  { c1: [8,56,42],  c2: [10,74,54], c3: [16,88,68], rim: "rgba(110,231,183,0.5)",  g1: "rgba(52,211,153,0.34)",  g2: "rgba(16,185,129,0.24)",  prog: "linear-gradient(90deg,#d1fae5,#34d399,#059669)", light: false },
+  "lava-ember":   { c1: [64,12,12], c2: [96,18,16], c3: [112,48,12],rim: "rgba(252,165,165,0.55)", g1: "rgba(239,68,68,0.38)",   g2: "rgba(245,158,11,0.34)",  prog: "linear-gradient(90deg,#fef3c7,#f59e0b,#ef4444)", light: false }
+};
+
 function applyGlassOpacity() {
+  const th = THEME_MAP[state.settings.theme] || THEME_MAP["liquid-glass"];
   const pct = Math.max(10, Math.min(95, state.settings.glassOpacityPercent || 32)) / 100;
-  const mid = Math.max(0.07, pct * 0.78);
-  island.style.background = `linear-gradient(135deg, rgba(20,27,44,${pct.toFixed(2)}) 0%, rgba(11,16,27,${mid.toFixed(2)}) 52%, rgba(24,34,54,${pct.toFixed(2)}) 100%)`;
+  const mid = Math.max(0.08, pct * 0.84);
+  island.style.background = `linear-gradient(135deg, rgba(${th.c1[0]},${th.c1[1]},${th.c1[2]},${pct.toFixed(2)}) 0%, rgba(${th.c2[0]},${th.c2[1]},${th.c2[2]},${mid.toFixed(2)}) 52%, rgba(${th.c3[0]},${th.c3[1]},${th.c3[2]},${pct.toFixed(2)}) 100%)`;
+  island.style.borderColor = th.rim;
+  document.getElementById("caustic1").style.background = `radial-gradient(circle, ${th.g1} 0%, transparent 72%)`;
+  document.getElementById("caustic2").style.background = `radial-gradient(circle, ${th.g2} 0%, transparent 72%)`;
+  document.querySelectorAll(".prog-fill").forEach(el => { el.style.background = th.prog; });
+  document.body.style.color = th.light ? "#0f172a" : "#ffffff";
 }
 
 function renderStaticTexts() {

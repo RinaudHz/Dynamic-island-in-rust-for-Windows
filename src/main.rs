@@ -475,7 +475,7 @@ fn main() {
                         .with_no_redirection_bitmap(true)
                         .with_always_on_top(true)
                         .with_resizable(false)
-                        .with_inner_size(LogicalSize::new(512.0, 668.0))
+                        .with_inner_size(LogicalSize::new(530.0, 690.0))
                         .build(event_loop_window_target)
                     {
                         let s_proxy = proxy.clone();

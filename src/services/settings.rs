@@ -12,10 +12,16 @@ use windows::Win32::System::Registry::{
 pub struct AppSettings {
     pub glass_opacity_percent: i32,
     pub language: String,
+    #[serde(default = "default_theme")]
+    pub theme: String,
     pub show_clock_in_app_mode: bool,
     pub show_weather_next_to_clock: bool,
     pub show_transfer_progress: bool,
     pub transfer_display_style: String,
+}
+
+fn default_theme() -> String {
+    "liquid-glass".to_string()
 }
 
 impl Default for AppSettings {
@@ -23,6 +29,7 @@ impl Default for AppSettings {
         Self {
             glass_opacity_percent: 32,
             language: "pt-BR".to_string(),
+            theme: default_theme(),
             show_clock_in_app_mode: false,
             show_weather_next_to_clock: false,
             show_transfer_progress: true,
@@ -36,6 +43,9 @@ impl AppSettings {
         self.glass_opacity_percent = self.glass_opacity_percent.clamp(10, 95);
         if !matches!(self.language.as_str(), "pt-BR" | "en" | "es") {
             self.language = "pt-BR".to_string();
+        }
+        if self.theme.trim().is_empty() {
+            self.theme = default_theme();
         }
         if !matches!(
             self.transfer_display_style.as_str(),
