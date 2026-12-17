@@ -39,6 +39,7 @@ enum UserEvent {
     CloseSettings,
     ToggleClickThrough,
     EnableClickThrough,
+    SetIgnoreCursor(bool),
     ExitApp,
     UpdatePillRect(f64, f64, f64),
     MediaCmd(String),
@@ -301,18 +302,18 @@ fn main() {
         }
     });
 
-    // Dynamic click-through hit-test thread (passes clicks outside pill through to apps behind)
+    // Dynamic click-through hit-test thread (passes clicks outside pill & full intangible mode through to apps behind)
     let hit_shared = shared.clone();
+    let hit_proxy = proxy.clone();
     thread::spawn(move || {
-        let hwnd = HWND(hwnd_raw as *mut _);
-        let mut last_transparent = false;
+        let mut last_ignore = false;
         loop {
             let (locked, (pw, ph, py)) = {
                 let st = hit_shared.lock().unwrap();
                 (st.click_through_locked, st.pill_rect)
             };
 
-            let should_transparent = if locked {
+            let should_ignore = if locked {
                 true
             } else {
                 let (cx, cy) = services::overlay::get_cursor_pos();
@@ -327,12 +328,12 @@ fn main() {
                 !inside
             };
 
-            if should_transparent != last_transparent {
-                last_transparent = should_transparent;
-                services::overlay::set_click_through(hwnd, should_transparent);
+            if should_ignore != last_ignore {
+                last_ignore = should_ignore;
+                let _ = hit_proxy.send_event(UserEvent::SetIgnoreCursor(should_ignore));
             }
 
-            thread::sleep(Duration::from_millis(24));
+            thread::sleep(Duration::from_millis(20));
         }
     });
 
@@ -437,15 +438,26 @@ fn main() {
                         let _ = p.send_event(UserEvent::PushLyrics(res));
                     });
                 }
+                UserEvent::SetIgnoreCursor(ignore) => {
+                    let _ = island_window.set_ignore_cursor_events(ignore);
+                    services::overlay::set_click_through(island_hwnd, ignore);
+                }
                 UserEvent::EnableClickThrough => {
                     shared.lock().unwrap().click_through_locked = true;
+                    let _ = island_window.set_ignore_cursor_events(true);
+                    services::overlay::set_click_through(island_hwnd, true);
+                    eval_js(&island_webview, r#"window.__onRustEvent({"type":"collapse"})"#);
                 }
                 UserEvent::ToggleClickThrough => {
                     let mut st = shared.lock().unwrap();
                     st.click_through_locked = !st.click_through_locked;
-                    let unlocked = !st.click_through_locked;
+                    let locked = st.click_through_locked;
                     drop(st);
-                    if unlocked {
+                    let _ = island_window.set_ignore_cursor_events(locked);
+                    services::overlay::set_click_through(island_hwnd, locked);
+                    if locked {
+                        eval_js(&island_webview, r#"window.__onRustEvent({"type":"collapse"})"#);
+                    } else {
                         eval_js(&island_webview, r#"window.__onRustEvent({"type":"pulse"})"#);
                     }
                 }

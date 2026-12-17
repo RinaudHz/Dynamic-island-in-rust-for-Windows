@@ -10,7 +10,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     GetClassNameW, GetCursorPos, GetForegroundWindow, GetSystemMetrics, GetWindowLongW,
     GetWindowThreadProcessId, IsIconic, SetWindowLongW, SetWindowPos, GWL_EXSTYLE, HWND_TOPMOST,
     SM_CXSCREEN, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW,
-    WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_EX_TRANSPARENT,
+    WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_EX_TRANSPARENT,
 };
 
 pub fn acquire_single_instance() -> Option<HANDLE> {
@@ -65,7 +65,7 @@ pub fn set_click_through(hwnd: HWND, enabled: bool) {
     unsafe {
         let mut ex = GetWindowLongW(hwnd, GWL_EXSTYLE);
         if enabled {
-            ex |= WS_EX_TRANSPARENT.0 as i32;
+            ex |= (WS_EX_LAYERED | WS_EX_TRANSPARENT).0 as i32;
         } else {
             ex &= !(WS_EX_TRANSPARENT.0 as i32);
         }

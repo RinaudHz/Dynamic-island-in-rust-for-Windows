@@ -611,6 +611,11 @@ window.__onRustEvent = (msg) => {
     state.notifActive = true;
     state.notifRemain = 4.0;
     sScale.v = 1.04; sScale.t = 1.0;
+  } else if (msg.type === "collapse") {
+    state.pinned = false;
+    state.expanded = false;
+    document.getElementById("btnPin").classList.remove("active-blue");
+    sheen.style.opacity = "0";
   } else if (msg.type === "pulse") {
     sScale.v = 1.06; sScale.t = 1.0;
   }

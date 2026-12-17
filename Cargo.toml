@@ -1,6 +1,6 @@
 [package]
 name = "dynamic-island-rust"
-version = "1.0.1"
+version = "1.0.2"
 edition = "2021"
 description = "Liquid Glass Dynamic Island for Windows written in Rust"
 
