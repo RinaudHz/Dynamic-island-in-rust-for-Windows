@@ -12,5 +12,5 @@
   </defs>
   <rect x="1" y="1" width="328" height="42" rx="21" fill="url(#ctaBg)" stroke="url(#ctaRim)" stroke-width="1.4"/>
   <path d="M29 15 V25 M24.5 21 L29 25.8 L33.5 21 M23 28.5 H35" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="46" y="26.5" fill="#FFFFFF" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700">Baixar Instalador Rust (v1.6.0)</text>
+  <text x="46" y="26.5" fill="#FFFFFF" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700">Baixar Instalador Rust (v1.6.1)</text>
 </svg>

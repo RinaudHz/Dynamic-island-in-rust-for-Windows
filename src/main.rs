@@ -114,7 +114,7 @@ fn main() {
     let win_x = ((screen_w - WIN_W) / 2.0).round();
 
     let island_window = WindowBuilder::new()
-        .with_title("Dynamic Island")
+        .with_title("Dynamic island")
         .with_decorations(false)
         .with_transparent(true)
         .with_undecorated_shadow(false)

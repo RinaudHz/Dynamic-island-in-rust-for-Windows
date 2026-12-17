@@ -25,12 +25,12 @@
 <br />
 
 <p>
-  <a href="https://github.com/RinaudHz/dynamic-island-rust/releases/latest/download/DynamicIslandRust-Setup.exe">
+  <a href="https://github.com/RinaudHz/Dynamic-island-in-rust-for-Windows/releases/latest/download/DynamicIslandRust-Setup.exe">
     <img src="docs/badges/download-cta-en.svg" alt="Download Rust Installer" />
   </a>
 </p>
 
-<sub>Also available as a <a href="https://github.com/RinaudHz/dynamic-island-rust/releases/latest/download/dynamic-island-rust.exe">portable executable (.EXE, no install required)</a> • Zero .NET or Electron dependencies</sub>
+<sub>Also available as a <a href="https://github.com/RinaudHz/Dynamic-island-in-rust-for-Windows/releases/latest/download/dynamic-island-rust.exe">portable executable (.EXE, no install required)</a> • Zero .NET or Electron dependencies</sub>
 
 <br /><br />
 
@@ -104,7 +104,7 @@
 
 ## 📦 Installation
 
-Choose whichever format you prefer from the [Releases](https://github.com/RinaudHz/dynamic-island-rust/releases/latest) page:
+Choose whichever format you prefer from the [Releases](https://github.com/RinaudHz/Dynamic-island-in-rust-for-Windows/releases/latest) page:
 
 1. **Native Installer (`DynamicIslandRust-Setup.exe`) — Recommended**
    - Choose your **language** (*English*, *Português (BR)*, or *Español*) directly inside the installer.
