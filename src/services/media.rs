@@ -126,14 +126,34 @@ pub fn read_media_snapshot(last_thumb_key: &mut String, last_thumb_url: &mut Opt
         .map(|st| st == GlobalSystemMediaTransportControlsSessionPlaybackStatus::Playing)
         .unwrap_or(false);
 
-    let (pos_sec, dur_sec) = session
+    let now_ms = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0);
+
+    // Use real SMTC LastUpdatedTime (100ns ticks since 1601-01-01) so interpolation NEVER loops or drifts!
+    const WINDOWS_TO_UNIX_EPOCH_TICKS: i64 = 116_444_736_000_000_000;
+    let (pos_sec, dur_sec, updated_unix_ms) = session
         .GetTimelineProperties()
         .map(|tl| {
             let pos = tl.Position().map(|d| d.Duration as f64 / 10_000_000.0).unwrap_or(0.0).max(0.0);
             let dur = tl.EndTime().map(|d| d.Duration as f64 / 10_000_000.0).unwrap_or(0.0).max(0.0);
-            (if dur > 0.0 { pos.min(dur) } else { pos }, dur)
+            let tl_ms = tl
+                .LastUpdatedTime()
+                .ok()
+                .map(|dt| dt.UniversalTime)
+                .filter(|&ticks| ticks > WINDOWS_TO_UNIX_EPOCH_TICKS)
+                .map(|ticks| ((ticks - WINDOWS_TO_UNIX_EPOCH_TICKS) / 10_000) as u64)
+                .unwrap_or(now_ms);
+            // Sanity-clamp if a player reports an ancient/future LastUpdatedTime
+            let safe_ms = if tl_ms <= now_ms && now_ms.saturating_sub(tl_ms) < 4 * 3600 * 1000 {
+                tl_ms
+            } else {
+                now_ms
+            };
+            (if dur > 0.0 { pos.min(dur) } else { pos }, dur, safe_ms)
         })
-        .unwrap_or((0.0, 0.0));
+        .unwrap_or((0.0, 0.0, now_ms));
 
     let has_media = !title.is_empty() || is_playing;
 
@@ -166,11 +186,6 @@ pub fn read_media_snapshot(last_thumb_key: &mut String, last_thumb_url: &mut Opt
         });
     }
 
-    let now_ms = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_millis() as u64)
-        .unwrap_or(0);
-
     MediaSnapshot {
         has_media,
         is_playing,
@@ -180,7 +195,7 @@ pub fn read_media_snapshot(last_thumb_key: &mut String, last_thumb_url: &mut Opt
         thumbnail_data_url: last_thumb_url.clone(),
         position_sec: pos_sec,
         duration_sec: dur_sec,
-        updated_unix_ms: now_ms,
+        updated_unix_ms,
     }
 }
 

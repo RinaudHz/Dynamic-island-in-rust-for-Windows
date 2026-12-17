@@ -334,7 +334,7 @@ let state = {
   transfer: { isActive: false, sourceApp: "", actionKey: "TransferDownloading", itemName: "", percent: 0 },
   lyrics: { found: false, isSynced: false, lines: [] },
   desktopMode: false, modePref: "auto", startup: false, volume: 50, muted: false,
-  expanded: false, pinned: false, lyricsEnabled: false,
+  expanded: false, pinned: false, lyricsEnabled: false, lyricsLoading: false,
   notifActive: false, notifRemain: 0
 };
 
@@ -433,6 +433,9 @@ function toggleLyrics() {
   document.getElementById("appInlineLyric").style.display = state.lyricsEnabled ? "block" : "none";
   document.getElementById("deskLyric").style.display = state.lyricsEnabled ? "block" : "none";
   if (state.lyricsEnabled && state.media.hasMedia) {
+    state.lyricsLoading = true;
+    lastLyricIdx = -999;
+    setLyricDisplay(T("searching"), "", false);
     send("fetchLyrics", { title: state.media.title, artist: state.media.artist, durationSec: state.media.durationSec });
   }
 }
@@ -443,38 +446,29 @@ function cycleMode() {
 function dismissNotif() { state.notifActive = false; }
 
 let lastLyricIdx = -999, lastLyricText = "";
-function updateLyricLine(posSec) {
-  if (!state.lyricsEnabled) return;
-  let cur = T("notFound"), nxt = "", idx = -1;
-  if (state.lyrics.found && state.lyrics.lines.length > 0) {
-    if (!state.lyrics.isSynced) {
-      cur = state.lyrics.lines[0].text;
-      nxt = state.lyrics.lines[1]?.text || "";
-      idx = 0;
-    } else {
-      const target = posSec + 0.25;
-      for (let i = 0; i < state.lyrics.lines.length; i++) {
-        if (state.lyrics.lines[i].timeSec <= target) idx = i; else break;
-      }
-      if (idx < 0) { cur = "♪ •••"; nxt = state.lyrics.lines[0].text; }
-      else { cur = state.lyrics.lines[idx].text; nxt = state.lyrics.lines[idx + 1]?.text || ""; }
-    }
-  }
-  if (idx === lastLyricIdx && cur === lastLyricText) return;
-  lastLyricIdx = idx;
+function setLyricDisplay(cur, nxt, animate) {
   const prev = lastLyricText;
   lastLyricText = cur;
-
   document.getElementById("appInlineLyric").textContent = "• " + cur;
   document.getElementById("deskLyric").textContent = "♪ " + cur;
   document.getElementById("lyricNext").textContent = nxt;
 
   const outEl = document.getElementById("lyricOut");
   const inEl = document.getElementById("lyricIn");
+  if (!animate || !prev) {
+    outEl.style.transition = "none";
+    inEl.style.transition = "none";
+    outEl.textContent = "";
+    outEl.style.opacity = "0";
+    inEl.textContent = cur;
+    inEl.style.opacity = "1";
+    inEl.style.transform = "translateY(0px) scale(1)";
+    return;
+  }
   outEl.style.transition = "none";
   inEl.style.transition = "none";
   outEl.textContent = prev;
-  outEl.style.opacity = prev ? "1" : "0";
+  outEl.style.opacity = "1";
   outEl.style.transform = "translateY(0px) scale(1)";
   inEl.textContent = cur;
   inEl.style.opacity = "0";
@@ -486,6 +480,33 @@ function updateLyricLine(posSec) {
   outEl.style.transform = "translateY(-10px) scale(0.96)";
   inEl.style.opacity = "1";
   inEl.style.transform = "translateY(0px) scale(1)";
+}
+
+function updateLyricLine(posSec) {
+  if (!state.lyricsEnabled) return;
+  if (state.lyricsLoading) {
+    if (lastLyricText !== T("searching")) setLyricDisplay(T("searching"), "", false);
+    return;
+  }
+  let cur = T("notFound"), nxt = "", idx = -2;
+  if (state.lyrics.found && state.lyrics.lines.length > 0) {
+    if (!state.lyrics.isSynced) {
+      cur = state.lyrics.lines[0].text;
+      nxt = state.lyrics.lines[1]?.text || "";
+      idx = 0;
+    } else {
+      const target = posSec + 0.25;
+      idx = -1;
+      for (let i = 0; i < state.lyrics.lines.length; i++) {
+        if (state.lyrics.lines[i].timeSec <= target) idx = i; else break;
+      }
+      if (idx < 0) { cur = "♪ •••"; nxt = state.lyrics.lines[0].text; }
+      else { cur = state.lyrics.lines[idx].text; nxt = state.lyrics.lines[idx + 1]?.text || ""; }
+    }
+  }
+  if (idx === lastLyricIdx && cur === lastLyricText) return;
+  lastLyricIdx = idx;
+  setLyricDisplay(cur, nxt, true);
 }
 
 function fmtTime(sec) {
@@ -621,12 +642,18 @@ window.__onRustEvent = (msg) => {
     const newKey = `${state.media.title}|${state.media.artist}`;
     if (state.lyricsEnabled && state.media.hasMedia && newKey !== prevKey) {
       state.lyrics = { found: false, isSynced: false, lines: [] };
+      state.lyricsLoading = true;
       lastLyricIdx = -999;
+      setLyricDisplay(T("searching"), "", false);
       send("fetchLyrics", { title: state.media.title, artist: state.media.artist, durationSec: state.media.durationSec });
     }
   } else if (msg.type === "lyrics") {
-    state.lyrics = msg.lyrics;
-    lastLyricIdx = -999;
+    const curKey = `${state.media.title}|${state.media.artist}`;
+    if (!msg.lyrics.trackKey || msg.lyrics.trackKey === curKey) {
+      state.lyrics = msg.lyrics;
+      state.lyricsLoading = false;
+      lastLyricIdx = -999;
+    }
   } else if (msg.type === "notification") {
     const n = msg.notification;
     document.getElementById("notifApp").textContent = `${n.appName} • ${T("now")}`;
@@ -684,15 +711,17 @@ function loop(ts) {
   document.getElementById("expClock").textContent = hm;
 
   // Timeline & Lyrics
-  if (state.media.hasMedia && state.media.durationSec > 0) {
-    let pos = state.media.positionSec;
+  if (state.media.hasMedia) {
+    let pos = state.media.positionSec || 0;
     if (state.media.isPlaying && state.media.updatedUnixMs > 0) {
       pos += Math.max(0, (Date.now() - state.media.updatedUnixMs) / 1000);
     }
-    pos = Math.min(state.media.durationSec, Math.max(0, pos));
-    document.getElementById("elapsed").textContent = fmtTime(pos);
-    document.getElementById("duration").textContent = fmtTime(state.media.durationSec);
-    document.getElementById("progFill").style.transform = `scaleX(${(pos / state.media.durationSec).toFixed(4)})`;
+    if (state.media.durationSec > 0) {
+      pos = Math.min(state.media.durationSec, Math.max(0, pos));
+      document.getElementById("elapsed").textContent = fmtTime(pos);
+      document.getElementById("duration").textContent = fmtTime(state.media.durationSec);
+      document.getElementById("progFill").style.transform = `scaleX(${(pos / state.media.durationSec).toFixed(4)})`;
+    }
     updateLyricLine(pos);
   }
 
