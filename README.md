@@ -1,12 +1,16 @@
 <div align="center">
 
+<p>
+  <strong>🇧🇷 Português</strong> &nbsp;|&nbsp; <a href="README.en.md">🇺🇸 English</a>
+</p>
+
 <br />
 
 <img src="assets/app.png" alt="Dynamic Island Rust" width="112" height="112" />
 
 # Dynamic Island for Windows — Rust Edition
 
-**Uma pílula flutuante com efeito _Liquid Glass_ para o Windows, escrita em Rust nativo — controle rápido de mídia, letras sincronizadas, clima dinâmico, downloads/extrações e notificações.**
+**Uma pílula flutuante com efeito _Liquid Glass_ para o Windows, escrita em Rust nativo — controle rápido de mídia, letras sincronizadas, clima dinâmico, downloads/extrações, notificações e 56 temas.**
 
 <p>
   <img src="docs/badges/rust.svg" alt="100% Rust" />
@@ -22,11 +26,13 @@
 
 <p>
   <a href="https://github.com/RinaudHz/dynamic-island-rust/releases/latest/download/DynamicIslandRust-Setup.exe">
-    <img src="docs/badges/download-cta.svg" alt="Baixar Dynamic Island Rust" />
+    <img src="docs/badges/download-cta.svg" alt="Baixar Instalador Rust" />
   </a>
 </p>
 
-<br />
+<sub>Também disponível em <a href="https://github.com/RinaudHz/dynamic-island-rust/releases/latest/download/dynamic-island-rust.exe">versão portátil (.EXE sem instalação)</a> • Zero dependências de .NET ou Electron</sub>
+
+<br /><br />
 
 </div>
 
@@ -36,88 +42,133 @@
 
 <div align="center">
 
-### Modos Compactos no Topo
+### Modos Compactos no Topo (App & Área de Trabalho)
 <table>
   <tr>
-    <td align="center" width="44%">
-      <strong>Modo Aplicativo (Compacto)</strong><br /><br />
-      <img src="docs/screenshots/compact-pill.png" alt="Modo Compacto no Topo" width="240" />
+    <td align="center" width="50%">
+      <strong>Modo Aplicativo + Letra Inline + Clima &amp; Hora</strong><br /><br />
+      <img src="docs/screenshots/compact-lyrics.png" alt="Modo Aplicativo com Letra, Clima e Relógio" width="100%" />
     </td>
-    <td align="center" width="56%">
-      <strong>Modo Aplicativo + Letra Inline</strong><br /><br />
-      <img src="docs/screenshots/compact-lyrics.png" alt="Modo Compacto com Letra Sincronizada" width="380" />
+    <td align="center" width="50%">
+      <strong>Modo Área de Trabalho</strong><br /><br />
+      <img src="docs/screenshots/desktop-mode.png" alt="Modo Área de Trabalho" width="100%" />
     </td>
   </tr>
 </table>
 
 <br />
 
-### Modo Área de Trabalho
-<img src="docs/screenshots/desktop-mode.png" alt="Modo Área de Trabalho" width="460" />
+### Central de Controle Expandida &amp; Letras Sincronizadas
+<img src="docs/screenshots/expanded-player.png" alt="Player Expandido com Letras Sincronizadas" width="520" />
 
 <br /><br />
 
+### Progresso de Downloads &amp; Extrações (Ícone Real do App)
 <table>
   <tr>
     <td align="center" width="50%">
-      <strong>Central de Controle &amp; Player Expandido</strong><br /><br />
-      <img src="docs/screenshots/expanded-player.png" alt="Player Expandido" width="100%" />
+      <strong>Barra de Progresso com Ícone do App</strong><br /><br />
+      <img src="docs/screenshots/transfer-bar.png" alt="Progresso de Download da Steam com Ícone" width="100%" />
     </td>
     <td align="center" width="50%">
-      <strong>Letras Sincronizadas (LRCLIB)</strong><br /><br />
-      <img src="docs/screenshots/synced-lyrics.png" alt="Letras Sincronizadas" width="100%" />
+      <strong>Estilo "Na pílula" (Inline)</strong><br /><br />
+      <img src="docs/screenshots/transfer-inline.png" alt="Progresso Inline na Pílula Normal" width="100%" />
     </td>
   </tr>
 </table>
 
 <br />
 
-### Reação Automática a Notificações do Windows
-<img src="docs/screenshots/notification-popup.png" alt="Notificação no Dynamic Island" width="440" />
+### Notificações do Windows em Tempo Real
+<img src="docs/screenshots/notification-popup.png" alt="Notificação do Windows no Dynamic Island" width="460" />
+
+<br /><br />
+
+### Configurações Arrastáveis &amp; 56 Temas em 5 Categorias
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <strong>Aba Geral</strong><br /><br />
+      <img src="docs/screenshots/settings-general.png" alt="Configurações - Aba Geral" width="95%" />
+    </td>
+    <td align="center" width="50%">
+      <strong>Aba Temas (56 Temas)</strong><br /><br />
+      <img src="docs/screenshots/settings-themes.png" alt="Configurações - Aba Temas" width="95%" />
+    </td>
+  </tr>
+</table>
 
 </div>
 
 ---
 
-## 🚀 Tudo Integrado em Rust Nativo
+## 📦 Instalação
 
-| Recurso | Implementação em Rust |
-| :--- | :--- |
-| 🦀 **Binário Único Ultraleve** | Compilado em Rust (`LTO + opt-level="s"`), sem precisar de `.NET` nem Electron — usa apenas o WebView2 nativo do Windows. |
-| 🪟 **Sobreposição & Click-Through Dinâmico** | Win32 `WS_EX_TOPMOST`, `WS_EX_TOOLWINDOW`, `WS_EX_NOACTIVATE` e `WS_EX_TRANSPARENT` automático fora da pílula + **Modo Sem Clique** controlável pela bandeja (`^`). |
-| 🎵 **Player Universal (WinRT SMTC)** | Integração direta via crate `windows::Media::Control` com YouTube Music (Brave/Chrome/Edge/Firefox), Spotify, Apple Music e controle de volume nativo via **Core Audio COM**. |
-| ♪ **Letras Sincronizadas (LRCLIB)** | Cliente HTTP nativo (`ureq`) com cache em memória, parser LRC e transições suaves em dupla camada. |
-| 🔔 **Notificações em Tempo Real** | Leitura direta do `wpndatabase.db-wal` com exibição única (sem repetições), ícone do app e retorno automático em 4 segundos. |
-| ⛅ **Clima Dinâmico & Relógio** | Geolocalização automática + previsão em tempo real via **Open-Meteo** ao lado do relógio, com opção de relógio também no Modo Aplicativo. |
-| ⬇️ **Downloads & Extrações (3 estilos)** | Monitoramento nativo da **Steam** (`appmanifest_*.acf`), **WinRAR**, **7-Zip**, **Explorer**, **Epic Games** e **qBittorrent**, nos estilos **Padrão**, **Barra menor** ou **Na pílula**. |
-| 🌐 **Configurações & Multi-idioma** | Ícone fixo na bandeja (`^`) com menu para abrir **Configurações** (translucidez em `%`, **Português (BR)**, **English**, **Español** e iniciar junto com o Windows). |
+Você pode usar o Dynamic Island de duas formas (ambas disponíveis na aba [Releases](https://github.com/RinaudHz/dynamic-island-rust/releases/latest)):
+
+1. **Instalador Nativo (`DynamicIslandRust-Setup.exe`) — Recomendado**
+   - Permite escolher o **idioma** (*Português (BR)*, *English* ou *Español*) já durante a instalação.
+   - Permite marcar se deseja **Iniciar junto com o Windows**, criar **Atalho na Área de Trabalho**, **Adicionar ao Menu Iniciar** e **Abrir ao concluir**.
+   - Detecta automaticamente versões anteriores para **Atualizar** ou **Desinstalar** completamente.
+2. **Versão Portátil (`dynamic-island-rust.exe`)**
+   - Executável único (~4,3 MB). Basta abrir e usar sem instalar nada.
 
 ---
 
-## 🏗️ Arquitetura Rust
+## 📖 Manual de Uso &amp; Explicação dos Recursos
 
-```text
-dynamic-rust/
-├── assets/
-│   ├── app.ico                  # Ícone Windows multi-resolução
-│   └── app.png                  # Ícone da bandeja e documentação
-├── src/
-│   ├── main.rs                  # Loop de eventos tao + wry + tray-icon
-│   └── services/
-│       ├── media.rs             # WinRT SMTC (mídia e capa do álbum)
-│       ├── audio.rs             # Core Audio COM (volume e mudo)
-│       ├── overlay.rs           # Win32 Topmost, Click-Through e Modo Desktop/App
-│       ├── lyrics.rs            # LRCLIB synced lyrics + parser LRC
-│       ├── weather.rs           # Open-Meteo clima local dinâmico
-│       ├── notifications.rs     # Monitor wpndatabase.db-wal (exibição única)
-│       ├── transfers.rs         # Monitor Steam / WinRAR / 7-Zip / Explorer
-│       └── settings.rs          # Persistência JSON + Registro Run do Windows
-├── ui/
-│   ├── island.html              # Interface Liquid Glass embutida (60-120 fps)
-│   └── settings.html            # Janela centralizada de Configurações
-├── build.rs                     # Embute assets/app.ico no executável
-└── Cargo.toml
-```
+### 1. Modos da Pílula (Sobreposição Inteligente)
+O Dynamic Island fica sempre visível no topo central da tela, sobrepondo janelas e aplicativos com física de mola em **60–120 FPS**, sem roubar o foco do que você está fazendo:
+- **Modo Aplicativo (Compacto):** ativa automaticamente quando você está usando qualquer programa ou navegador — ocupa o mínimo de espaço no topo.
+- **Modo Área de Trabalho:** ao ir para o Desktop (ou clicar em `🖥`), a pílula se expande suavemente exibindo capa maior, artista, relógio, clima e botão rápido de Play/Pause.
+- **Central Expandida:** basta **passar o mouse ou clicar** na pílula para abrir o player completo, controles de volume, letras e atalhos rápidos.
+- **Alternância manual:** no topo do modo expandido, clique no botão **`Auto • App / Desk`** para alternar entre **Automático**, **Sempre Área de Trabalho** ou **Sempre Modo App**. Use o botão **📌 (Fixar)** para manter o painel expandido travado aberto.
+
+### 2. Player Universal &amp; Volume do Sistema
+- Integração nativa com o **Windows SMTC** — funciona automaticamente com **YouTube Music** (Brave, Chrome, Edge, Firefox), **Spotify**, **Apple Music**, **VLC** e qualquer mídia do Windows.
+- Controles de **Anterior / Play-Pause / Próxima**, barra de progresso sincronizada e **slider de volume + mudo** integrados diretamente ao áudio principal do Windows.
+
+### 3. Letras Sincronizadas (Sem Extensão)
+- Clique em **`♪ Letra`** no modo expandido para ativar as letras sincronizadas em tempo real via **LRCLIB** — **não precisa instalar nenhuma extensão no navegador**.
+- As letras aparecem com **transições suaves em dupla camada** (deslize vertical + desfoque suave) na linha atual, na próxima linha (modo expandido), no Modo Aplicativo e no Modo Área de Trabalho.
+
+### 4. Notificações do Windows
+- Detecta notificações do sistema em tempo real, expande suavemente exibindo o **ícone e nome do aplicativo**, título e mensagem, e volta ao normal automaticamente após o tempo configurado.
+- Cada notificação é exibida **apenas uma vez** (sem repetições).
+- Clique na notificação ou no botão `✕` para dispensar imediatamente.
+- Em **Configurações → Geral → Tempo da notificação na tela**, escolha entre **`2s` e `15s`** (padrão `4s`).
+
+### 5. Progresso de Downloads &amp; Extrações
+Monitora automaticamente **Steam**, **WinRAR**, **7-Zip**, **Windows Explorer**, **Epic Games**, **qBittorrent**, **IDM** e **FDM**, exibindo o **ícone oficial do aplicativo** e a porcentagem em tempo real:
+- **3 estilos visuais** em *Configurações → Geral*:
+  - **Padrão:** cartão completo com ícone do app, nome do jogo/arquivo, ação (*Baixando / Extraindo / Instalando*) e barra de progresso.
+  - **Barra menor:** versão compacta e discreta com ícone, nome e barra.
+  - **Na pílula:** mantém a pílula normal um pouco mais comprida mostrando apenas `App 45%` inline.
+- **Frequência de exibição** (disponível em *Padrão* e *Barra menor*):
+  - **Sempre:** exibe o progresso 100% do tempo enquanto ativo.
+  - **Em intervalos:** faz o progresso aparecer periodicamente e retornar suavemente à pílula normal — você escolhe tanto o **intervalo entre avisos (`10s`–`120s`)** quanto o **tempo visível na tela (`3s`–`20s`)**.
+
+### 6. Clima Dinâmico &amp; Relógio
+- **Clima local:** ative em *Configurações → Geral* para exibir o ícone do clima e a temperatura da sua região em tempo real ao lado do horário (via geolocalização + Open-Meteo, sem precisar de chave de API).
+- **Relógio no Modo App:** opção dedicada para exibir a hora atual também na pílula compacta.
+
+### 7. Modo Sem Clique (Intangível) &amp; Bandeja do Sistema (`^`)
+- Para jogar ou trabalhar sem risco de clicar sem querer na pílula, clique no botão **`↖` (Modo Sem Clique)** no painel expandido — a pílula continua visível no topo, mas todos os cliques atravessam direto para o app atrás dela.
+- O ícone do Dynamic Island fica **sempre presente na bandeja do sistema (`^`)** ao lado do relógio do Windows. Clique nele a qualquer momento para:
+  - **Ativar / Desativar Modo Sem Clique**
+  - **Configurações** (abre a janela personalizável e arrastável)
+  - **Sair**
+
+### 8. Personalização &amp; 56 Temas
+A janela de **Configurações** pode ser arrastada livremente pela barra superior e oferece:
+- **Transparência ajustável** de **10% (Cristalino)** a **95% (Fosco)** em tempo real.
+- **Multi-idioma:** *Português (BR)*, *English* e *Español*.
+- **Aba Temas com 56 temas organizados em 5 categorias:**
+  - **Translúcidos (9):** *Liquid Glass*, *Cristal Gelo*, *Prisma Névoa*, *Vidro Rosé*, *Vidro Âmbar*, *Titanium*, *Vidro Jade*, *Velvet Violet* e *Arctic Frost*
+  - **Gradientes (12):** *Aurora*, *Sunset*, *Oceanic*, *Cyberpunk*, *Sakura*, *Gold Noir*, *Nebula*, *Forest Mist*, *Lava Ember*, *Vaporwave*, *Cyber Void* e *Northern Mint*
+  - **Cores Sólidas (6):** *Obsidian*, *Midnight*, *Slate*, *Crimson*, *Emerald* e *Royal Indigo*
+  - **Cores Foscas (11):** *Carvão*, *Grafite*, *Marinho*, *Oliva*, *Terracota*, *Ameixa*, *Areia*, *Cacau*, *Índigo*, *Bordô* e *Porcelana* (acabamento fosco aveludado sem brilho especular)
+  - **Esquemas de Cores (18):** *Dracula*, *Catppuccin*, *Tokyo Night*, *Nord*, *Gruvbox*, *Synthwave*, *Monokai Pro*, *Rosé Pine*, *One Dark*, *Matcha*, *Solarized*, *Cyber Lime*, *Kanagawa*, *Everforest*, *Poimandres*, *Vesper*, *Oxocarbon* e *Ayu Mirage* (aplicam a paleta completa no fundo, borda, letras, progresso e equalizador)
 
 ---
 
