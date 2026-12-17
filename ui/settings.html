@@ -172,6 +172,16 @@
           <div id="swWeather" class="sw" onclick="toggle('showWeatherNextToClock')"></div>
         </div>
 
+        <!-- Notification Duration -->
+        <div class="box">
+          <div class="row">
+            <div><div id="sNotifDurLbl" class="lbl">Tempo da notificação na tela</div><div id="sNotifDurDesc" class="desc">Segundos até a notificação voltar à pílula normal</div></div>
+            <div id="sNotifDurVal" class="pct">4s</div>
+          </div>
+          <input id="sNotifDur" type="range" min="2" max="15" step="1" value="4" oninput="setNotifDuration(Number(this.value))" />
+          <div class="scale-labels"><span>2s</span><span>4s</span><span>15s</span></div>
+        </div>
+
         <!-- Downloads / Extractions -->
         <div class="box">
           <div class="row">
@@ -293,6 +303,9 @@ const THEME_GROUPS = {
     { id: "prism-mist",    name: "Prisma Névoa",  swatch: "linear-gradient(135deg,rgba(139,92,246,0.72),rgba(56,189,248,0.62))", cls: "glass" },
     { id: "rose-glass",    name: "Vidro Rosé",    swatch: "linear-gradient(135deg,rgba(244,114,182,0.68),rgba(251,113,133,0.55))", cls: "glass" },
     { id: "amber-glass",   name: "Vidro Âmbar",   swatch: "linear-gradient(135deg,rgba(245,158,11,0.65),rgba(251,191,36,0.5))", cls: "glass" },
+    { id: "glass-titanium",name: "Titanium",      swatch: "linear-gradient(135deg,rgba(30,41,59,0.85),rgba(148,163,184,0.65))", cls: "glass" },
+    { id: "glass-jade",    name: "Vidro Jade",    swatch: "linear-gradient(135deg,rgba(13,59,50,0.85),rgba(45,212,191,0.6))", cls: "glass" },
+    { id: "glass-violet",  name: "Velvet Violet", swatch: "linear-gradient(135deg,rgba(46,16,101,0.85),rgba(167,139,250,0.65))", cls: "glass" },
     { id: "arctic-white",  name: "Arctic Frost",  swatch: "linear-gradient(135deg,#f8fafc,#cbd5e1)", cls: "glass" }
   ],
   gradient: [
@@ -304,7 +317,10 @@ const THEME_GROUPS = {
     { id: "gold-luxury",   name: "Gold Noir",     swatch: "linear-gradient(135deg,#181512,#ca8a04,#fde047)", cls: "" },
     { id: "nebula",        name: "Nebula",        swatch: "linear-gradient(135deg,#312e81,#7e22ce,#ec4899)", cls: "" },
     { id: "forest-mist",   name: "Forest Mist",   swatch: "linear-gradient(135deg,#064e3b,#059669,#34d399)", cls: "" },
-    { id: "lava-ember",    name: "Lava Ember",    swatch: "linear-gradient(135deg,#450a0a,#dc2626,#f59e0b)", cls: "" }
+    { id: "lava-ember",    name: "Lava Ember",    swatch: "linear-gradient(135deg,#450a0a,#dc2626,#f59e0b)", cls: "" },
+    { id: "grad-vaporwave",name: "Vaporwave",     swatch: "linear-gradient(135deg,#ff4e50,#f9d423,#8a2387)", cls: "" },
+    { id: "grad-cybermid", name: "Cyber Void",    swatch: "linear-gradient(135deg,#7928ca,#ff0080,#00dfd8)", cls: "" },
+    { id: "grad-mint",     name: "Northern Mint", swatch: "linear-gradient(135deg,#1c75bc,#11998e,#38ef7d)", cls: "" }
   ],
   solid: [
     { id: "obsidian",      name: "Obsidian",      swatch: "#0a0b0f", cls: "" },
@@ -322,6 +338,9 @@ const THEME_GROUPS = {
     { id: "matte-terracotta", name: "Terracota",  swatch: "#4d2a24", cls: "matte" },
     { id: "matte-plum",       name: "Ameixa",     swatch: "#38233a", cls: "matte" },
     { id: "matte-sand",       name: "Areia",      swatch: "#3f382f", cls: "matte" },
+    { id: "matte-espresso",   name: "Cacau",      swatch: "#2c221e", cls: "matte" },
+    { id: "matte-indigo",     name: "Índigo",     swatch: "#1e1f36", cls: "matte" },
+    { id: "matte-burgundy",   name: "Bordô",      swatch: "#3d1c26", cls: "matte" },
     { id: "matte-porcelain",  name: "Porcelana",  swatch: "#d8dce3", cls: "matte" }
   ],
   scheme: [
@@ -336,7 +355,13 @@ const THEME_GROUPS = {
     { id: "scheme-onedark",    name: "One Dark",    swatch: "linear-gradient(135deg,#282c34 45%,#61afef 45%,#c678dd 100%)", cls: "" },
     { id: "scheme-matcha",     name: "Matcha",      swatch: "linear-gradient(135deg,#1d2a22 45%,#6ee7b7 45%,#fde68a 100%)", cls: "" },
     { id: "scheme-solarized",  name: "Solarized",   swatch: "linear-gradient(135deg,#002b36 45%,#2aa198 45%,#b58900 100%)", cls: "" },
-    { id: "scheme-cyberlime",  name: "Cyber Lime",  swatch: "linear-gradient(135deg,#111413 45%,#a3e635 45%,#22d3ee 100%)", cls: "" }
+    { id: "scheme-cyberlime",  name: "Cyber Lime",  swatch: "linear-gradient(135deg,#111413 45%,#a3e635 45%,#22d3ee 100%)", cls: "" },
+    { id: "scheme-kanagawa",   name: "Kanagawa",    swatch: "linear-gradient(135deg,#1f1f28 45%,#957fb8 45%,#e6c384 100%)", cls: "" },
+    { id: "scheme-everforest", name: "Everforest",  swatch: "linear-gradient(135deg,#2d353b 45%,#a7c080 45%,#dbbc7f 100%)", cls: "" },
+    { id: "scheme-poimandres", name: "Poimandres",  swatch: "linear-gradient(135deg,#1b1e28 45%,#5de4c7 45%,#add7ff 100%)", cls: "" },
+    { id: "scheme-vesper",     name: "Vesper",      swatch: "linear-gradient(135deg,#101010 45%,#ffc799 45%,#99ffe4 100%)", cls: "" },
+    { id: "scheme-oxocarbon",  name: "Oxocarbon",   swatch: "linear-gradient(135deg,#161616 45%,#ff7eb6 45%,#33b1ff 100%)", cls: "" },
+    { id: "scheme-ayu",        name: "Ayu Mirage",  swatch: "linear-gradient(135deg,#1f2430 45%,#ffcc66 45%,#73d0ff 100%)", cls: "" }
   ]
 };
 const ALL_THEMES = [...THEME_GROUPS.glass, ...THEME_GROUPS.gradient, ...THEME_GROUPS.solid, ...THEME_GROUPS.matte, ...THEME_GROUPS.scheme];
@@ -353,6 +378,7 @@ const L = {
     glass:"Efeito Translúcido (Vidro)", clear:"Cristalino (10%)", bal:"Equilibrado", frost:"Fosco (95%)",
     lang:"Idioma do Aplicativo", clock:"Mostrar relógio no Modo App", clockD:"Exibe a hora atual na pílula compacta",
     weather:"Clima dinâmico ao lado do horário", weatherD:"Ícone de clima e temperatura da sua região",
+    notifDur:"Tempo da notificação na tela", notifDurD:"Segundos até a notificação voltar à pílula normal",
     tr:"Progresso de downloads e extrações", trD:"Steam, WinRAR, 7-Zip e Explorer",
     norm:"Padrão", comp:"Barra menor", pill:"Na pílula",
     trMode:"Frequência de exibição", trAlways:"Sempre", trPeriodic:"Em intervalos",
@@ -370,6 +396,7 @@ const L = {
     glass:"Translucent Glass Effect", clear:"Crystal (10%)", bal:"Balanced", frost:"Frosted (95%)",
     lang:"Application Language", clock:"Show clock in App Mode", clockD:"Displays the current time in the compact pill",
     weather:"Dynamic weather next to clock", weatherD:"Live weather icon and temperature for your region",
+    notifDur:"Notification display duration", notifDurD:"Seconds before returning to the normal pill",
     tr:"Download & extraction progress", trD:"Steam, WinRAR, 7-Zip & Explorer",
     norm:"Standard", comp:"Smaller bar", pill:"In pill",
     trMode:"Display frequency", trAlways:"Always", trPeriodic:"At intervals",
@@ -387,6 +414,7 @@ const L = {
     glass:"Efecto Translúcido (Vidrio)", clear:"Cristalino (10%)", bal:"Equilibrado", frost:"Esmerilado (95%)",
     lang:"Idioma de la Aplicación", clock:"Mostrar reloj en Modo App", clockD:"Muestra la hora actual en la píldora compacta",
     weather:"Clima dinámico junto a la hora", weatherD:"Icono del clima y temperatura de tu región",
+    notifDur:"Duración de la notificación", notifDurD:"Segundos hasta volver a la píldora normal",
     tr:"Progreso de descargas y extracciones", trD:"Steam, WinRAR, 7-Zip y Explorer",
     norm:"Estándar", comp:"Barra menor", pill:"En píldora",
     trMode:"Frecuencia de visualización", trAlways:"Siempre", trPeriodic:"En intervalos",
@@ -395,7 +423,7 @@ const L = {
   }
 };
 
-let cur = { glassOpacityPercent: 32, language: "pt-BR", theme: "liquid-glass", showClockInAppMode: false, showWeatherNextToClock: false, showTransferProgress: true, transferDisplayStyle: "Normal", transferDisplayMode: "Always", transferIntervalSec: 20, transferDurationSec: 5 };
+let cur = { glassOpacityPercent: 32, language: "pt-BR", theme: "liquid-glass", showClockInAppMode: false, showWeatherNextToClock: false, showTransferProgress: true, transferDisplayStyle: "Normal", transferDisplayMode: "Always", transferIntervalSec: 20, transferDurationSec: 5, notificationDurationSec: 4 };
 let startup = false;
 let activeTab = "general";
 
@@ -409,6 +437,7 @@ function setTrStyle(s) { cur.transferDisplayStyle = s; push(); }
 function setTrMode(m) { cur.transferDisplayMode = m; push(); }
 function setTrInterval(v) { cur.transferIntervalSec = v; push(); }
 function setTrDuration(v) { cur.transferDurationSec = v; push(); }
+function setNotifDuration(v) { cur.notificationDurationSec = v; push(); }
 function toggle(k) { cur[k] = !cur[k]; push(); }
 
 function switchTab(tab) {
@@ -468,6 +497,8 @@ function render() {
   document.getElementById("sClockDesc").textContent = t.clockD;
   document.getElementById("sWeatherLbl").textContent = t.weather;
   document.getElementById("sWeatherDesc").textContent = t.weatherD;
+  document.getElementById("sNotifDurLbl").textContent = t.notifDur;
+  document.getElementById("sNotifDurDesc").textContent = t.notifDurD;
   document.getElementById("sTrLbl").textContent = t.tr;
   document.getElementById("sTrDesc").textContent = t.trD;
   document.getElementById("stNorm").textContent = t.norm;
@@ -508,6 +539,10 @@ function render() {
   document.getElementById("sTrIntVal").textContent = `${iv}s`;
   document.getElementById("sTrDur").value = du;
   document.getElementById("sTrDurVal").textContent = `${du}s`;
+
+  const nd = cur.notificationDurationSec || 4;
+  document.getElementById("sNotifDur").value = nd;
+  document.getElementById("sNotifDurVal").textContent = `${nd}s`;
 
   for (const th of ALL_THEMES) {
     const el = document.getElementById("th_" + th.id);

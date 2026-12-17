@@ -24,6 +24,8 @@ pub struct AppSettings {
     pub transfer_interval_sec: i32,
     #[serde(default = "default_transfer_duration")]
     pub transfer_duration_sec: i32,
+    #[serde(default = "default_notification_duration")]
+    pub notification_duration_sec: i32,
 }
 
 fn default_theme() -> String {
@@ -42,6 +44,10 @@ fn default_transfer_duration() -> i32 {
     5
 }
 
+fn default_notification_duration() -> i32 {
+    4
+}
+
 impl Default for AppSettings {
     fn default() -> Self {
         Self {
@@ -55,6 +61,7 @@ impl Default for AppSettings {
             transfer_display_mode: default_transfer_mode(),
             transfer_interval_sec: default_transfer_interval(),
             transfer_duration_sec: default_transfer_duration(),
+            notification_duration_sec: default_notification_duration(),
         }
     }
 }
@@ -79,6 +86,7 @@ impl AppSettings {
         }
         self.transfer_interval_sec = self.transfer_interval_sec.clamp(10, 180);
         self.transfer_duration_sec = self.transfer_duration_sec.clamp(3, 30);
+        self.notification_duration_sec = self.notification_duration_sec.clamp(2, 15);
     }
 }
 

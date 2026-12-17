@@ -381,14 +381,14 @@ function send(action, value = null) {
 }
 
 let state = {
-  settings: { glassOpacityPercent: 32, language: "pt-BR", showClockInAppMode: false, showWeatherNextToClock: false, showTransferProgress: true, transferDisplayStyle: "Normal", transferDisplayMode: "Always", transferIntervalSec: 20, transferDurationSec: 5 },
+  settings: { glassOpacityPercent: 32, language: "pt-BR", showClockInAppMode: false, showWeatherNextToClock: false, showTransferProgress: true, transferDisplayStyle: "Normal", transferDisplayMode: "Always", transferIntervalSec: 20, transferDurationSec: 5, notificationDurationSec: 4 },
   media: { hasMedia: false, isPlaying: false, title: "", artist: "", sourceApp: "", thumbnailDataUrl: null, positionSec: 0, durationSec: 0, updatedUnixMs: 0 },
   weather: { hasData: false, temperatureText: "", conditionGlyph: "☀", accentHex: "#FDE047" },
   transfer: { isActive: false, sourceApp: "", actionKey: "TransferDownloading", itemName: "", percent: 0, iconDataUrl: null },
   lyrics: { found: false, isSynced: false, lines: [] },
   desktopMode: false, modePref: "auto", startup: false, volume: 50, muted: false,
   expanded: false, pinned: false, lyricsEnabled: false, lyricsLoading: false,
-  notifActive: false, notifRemain: 0,
+  notifActive: false, notifRemain: 0, notifTotal: 4.0,
   trPopupVisible: true, trPhaseRemain: 5.0, trLastKey: "", trLastMode: "Always"
 };
 
@@ -595,6 +595,9 @@ const THEME_MAP = {
   "prism-mist":      { mode: "glass", c1: [34,24,68],    c2: [20,30,58],    c3: [26,48,74],    rim: "rgba(196,181,253,0.52)", g1: "rgba(139,92,246,0.38)",  g2: "rgba(56,189,248,0.34)",  prog: "linear-gradient(90deg,#e9d5ff,#a78bfa,#38bdf8)", light: false },
   "rose-glass":      { mode: "glass", c1: [68,24,46],    c2: [50,18,36],    c3: [74,28,54],    rim: "rgba(251,207,232,0.5)",  g1: "rgba(244,114,182,0.36)", g2: "rgba(251,113,133,0.26)", prog: "linear-gradient(90deg,#fce7f3,#f472b6,#fb7185)", light: false },
   "amber-glass":     { mode: "glass", c1: [58,38,14],    c2: [42,26,10],    c3: [68,44,16],    rim: "rgba(253,230,138,0.5)",  g1: "rgba(245,158,11,0.36)",  g2: "rgba(251,191,36,0.24)",  prog: "linear-gradient(90deg,#fef3c7,#fbbf24,#f59e0b)", light: false },
+  "glass-titanium":  { mode: "glass", c1: [30,41,59],    c2: [15,23,42],    c3: [51,65,85],    rim: "rgba(203,213,225,0.52)", g1: "rgba(148,163,184,0.3)",  g2: "rgba(56,189,248,0.24)",  prog: "linear-gradient(90deg,#f8fafc,#94a3b8,#38bdf8)", light: false },
+  "glass-jade":      { mode: "glass", c1: [13,59,50],    c2: [10,42,38],    c3: [17,94,89],    rim: "rgba(94,234,212,0.54)",  g1: "rgba(45,212,191,0.36)",  g2: "rgba(52,211,153,0.26)",  prog: "linear-gradient(90deg,#ccfbf1,#2dd4bf,#10b981)", light: false },
+  "glass-violet":    { mode: "glass", c1: [46,16,101],   c2: [32,12,72],    c3: [76,29,149],   rim: "rgba(216,180,254,0.56)", g1: "rgba(167,139,250,0.38)", g2: "rgba(192,132,252,0.28)", prog: "linear-gradient(90deg,#f3e8ff,#c084fc,#8b5cf6)", light: false },
   "arctic-white":    { mode: "glass", c1: [244,248,255], c2: [228,236,248], c3: [238,244,252], rim: "rgba(255,255,255,0.88)", g1: "rgba(56,189,248,0.22)",  g2: "rgba(167,139,250,0.18)", prog: "linear-gradient(90deg,#0284c7,#6366f1)", light: true },
 
   // Gradients
@@ -607,6 +610,9 @@ const THEME_MAP = {
   "nebula":          { mode: "gradient", c1: [36,24,86], c2: [74,20,104], c3: [104,24,74], rim: "rgba(216,180,254,0.54)", g1: "rgba(168,85,247,0.38)",  g2: "rgba(236,72,153,0.32)",  prog: "linear-gradient(90deg,#e9d5ff,#a855f7,#ec4899)", light: false },
   "forest-mist":     { mode: "gradient", c1: [8,56,42],  c2: [10,74,54],  c3: [16,88,68],  rim: "rgba(110,231,183,0.5)",  g1: "rgba(52,211,153,0.34)",  g2: "rgba(16,185,129,0.24)",  prog: "linear-gradient(90deg,#d1fae5,#34d399,#059669)", light: false },
   "lava-ember":      { mode: "gradient", c1: [64,12,12], c2: [96,18,16],  c3: [112,48,12], rim: "rgba(252,165,165,0.55)", g1: "rgba(239,68,68,0.38)",   g2: "rgba(245,158,11,0.34)",  prog: "linear-gradient(90deg,#fef3c7,#f59e0b,#ef4444)", light: false },
+  "grad-vaporwave":  { mode: "gradient", c1: [118,28,46],c2: [108,58,28], c3: [82,22,86],  rim: "rgba(253,224,71,0.58)",  g1: "rgba(255,78,80,0.38)",   g2: "rgba(249,212,35,0.3)",   prog: "linear-gradient(90deg,#ff4e50,#f9d423,#c084fc)", light: false },
+  "grad-cybermid":   { mode: "gradient", c1: [42,14,76], c2: [78,12,56],  c3: [10,66,74],  rim: "rgba(0,223,216,0.62)",   g1: "rgba(121,40,202,0.42)",  g2: "rgba(0,223,216,0.36)",   prog: "linear-gradient(90deg,#7928ca,#ff0080,#00dfd8)", light: false },
+  "grad-mint":       { mode: "gradient", c1: [14,58,96], c2: [12,86,78],  c3: [22,102,68], rim: "rgba(56,239,125,0.56)",  g1: "rgba(28,117,188,0.36)",  g2: "rgba(56,239,125,0.34)",  prog: "linear-gradient(90deg,#38bdf8,#11998e,#38ef7d)", light: false },
 
   // Solid Colors
   "obsidian":        { mode: "solid", c1: [10,11,15],    c2: [10,11,15],    c3: [14,15,20],    rim: "rgba(255,255,255,0.26)", g1: "rgba(255,255,255,0.08)", g2: "rgba(255,255,255,0.04)", prog: "linear-gradient(90deg,#f8fafc,#94a3b8)", light: false },
@@ -624,6 +630,9 @@ const THEME_MAP = {
   "matte-terracotta":{ mode: "matte", c1: [77,42,36],    c2: [77,42,36],    c3: [77,42,36],    rim: "rgba(254,202,202,0.2)",  g1: "transparent", g2: "transparent", prog: "linear-gradient(90deg,#fecaca,#f87171)", light: false },
   "matte-plum":      { mode: "matte", c1: [56,35,58],    c2: [56,35,58],    c3: [56,35,58],    rim: "rgba(233,213,255,0.2)",  g1: "transparent", g2: "transparent", prog: "linear-gradient(90deg,#f3e8ff,#c084fc)", light: false },
   "matte-sand":      { mode: "matte", c1: [63,56,47],    c2: [63,56,47],    c3: [63,56,47],    rim: "rgba(253,230,138,0.2)",  g1: "transparent", g2: "transparent", prog: "linear-gradient(90deg,#fef3c7,#fbbf24)", light: false },
+  "matte-espresso":  { mode: "matte", c1: [44,34,30],    c2: [44,34,30],    c3: [44,34,30],    rim: "rgba(214,179,154,0.2)",  g1: "transparent", g2: "transparent", prog: "linear-gradient(90deg,#fed7aa,#d97706)", light: false },
+  "matte-indigo":    { mode: "matte", c1: [30,31,54],    c2: [30,31,54],    c3: [30,31,54],    rim: "rgba(165,180,252,0.22)", g1: "transparent", g2: "transparent", prog: "linear-gradient(90deg,#c7d2fe,#818cf8)", light: false },
+  "matte-burgundy":  { mode: "matte", c1: [61,28,38],    c2: [61,28,38],    c3: [61,28,38],    rim: "rgba(251,207,232,0.2)",  g1: "transparent", g2: "transparent", prog: "linear-gradient(90deg,#fbcfe8,#f43f5e)", light: false },
   "matte-porcelain": { mode: "matte", c1: [216,220,227], c2: [216,220,227], c3: [216,220,227], rim: "rgba(15,23,42,0.16)",    g1: "transparent", g2: "transparent", prog: "linear-gradient(90deg,#0284c7,#4f46e5)", light: true },
 
   // Color Schemes (curated palettes with full accent & equalizer tinting)
@@ -638,7 +647,13 @@ const THEME_MAP = {
   "scheme-onedark":    { mode: "scheme", c1: [40,44,52],   c2: [33,37,43],   c3: [50,56,68],   rim: "rgba(97,175,239,0.54)",  g1: "rgba(97,175,239,0.24)",  g2: "rgba(198,120,221,0.22)", prog: "linear-gradient(90deg,#61afef,#c678dd,#98c379)", accent: "#61afef", eq: ["#61afef","#c678dd","#56b6c2","#98c379"], light: false },
   "scheme-matcha":     { mode: "scheme", c1: [29,42,34],   c2: [22,33,26],   c3: [38,54,44],   rim: "rgba(167,243,208,0.5)",  g1: "rgba(110,231,183,0.24)", g2: "rgba(253,230,138,0.2)",  prog: "linear-gradient(90deg,#6ee7b7,#a7f3d0,#fde68a)", accent: "#a7f3d0", eq: ["#6ee7b7","#a7f3d0","#fde68a","#34d399"], light: false },
   "scheme-solarized":  { mode: "scheme", c1: [0,43,54],    c2: [7,54,66],    c3: [0,56,70],    rim: "rgba(42,161,152,0.58)",  g1: "rgba(42,161,152,0.26)",  g2: "rgba(181,137,0,0.22)",   prog: "linear-gradient(90deg,#2aa198,#268bd2,#b58900)", accent: "#2aa198", eq: ["#2aa198","#268bd2","#b58900","#859900"], light: false },
-  "scheme-cyberlime":  { mode: "scheme", c1: [17,20,19],   c2: [12,15,14],   c3: [24,32,26],   rim: "rgba(163,230,53,0.62)",  g1: "rgba(163,230,53,0.26)",  g2: "rgba(34,211,238,0.22)",  prog: "linear-gradient(90deg,#84cc16,#bef264,#22d3ee)", accent: "#bef264", eq: ["#84cc16","#a3e635","#bef264","#22d3ee"], light: false }
+  "scheme-cyberlime":  { mode: "scheme", c1: [17,20,19],   c2: [12,15,14],   c3: [24,32,26],   rim: "rgba(163,230,53,0.62)",  g1: "rgba(163,230,53,0.26)",  g2: "rgba(34,211,238,0.22)",  prog: "linear-gradient(90deg,#84cc16,#bef264,#22d3ee)", accent: "#bef264", eq: ["#84cc16","#a3e635","#bef264","#22d3ee"], light: false },
+  "scheme-kanagawa":   { mode: "scheme", c1: [31,31,40],   c2: [22,22,29],   c3: [42,42,55],   rim: "rgba(149,127,184,0.56)", g1: "rgba(149,127,184,0.24)", g2: "rgba(230,195,132,0.2)",  prog: "linear-gradient(90deg,#c34043,#e6c384,#7fb4ca)", accent: "#e6c384", eq: ["#c34043","#e6c384","#7fb4ca","#957fb8"], light: false },
+  "scheme-everforest": { mode: "scheme", c1: [45,53,59],   c2: [35,42,46],   c3: [52,63,68],   rim: "rgba(167,192,128,0.54)", g1: "rgba(167,192,128,0.22)", g2: "rgba(219,188,127,0.18)", prog: "linear-gradient(90deg,#e67e80,#dbbc7f,#a7c080)", accent: "#a7c080", eq: ["#a7c080","#83c092","#dbbc7f","#e67e80"], light: false },
+  "scheme-poimandres": { mode: "scheme", c1: [27,30,40],   c2: [23,25,35],   c3: [37,43,55],   rim: "rgba(93,228,199,0.58)",  g1: "rgba(93,228,199,0.24)",  g2: "rgba(173,215,255,0.22)", prog: "linear-gradient(90deg,#5de4c7,#add7ff,#fcc5e9)", accent: "#5de4c7", eq: ["#5de4c7","#add7ff","#89ddff","#fcc5e9"], light: false },
+  "scheme-vesper":     { mode: "scheme", c1: [16,16,16],   c2: [12,12,12],   c3: [26,24,22],   rim: "rgba(255,199,153,0.54)", g1: "rgba(255,199,153,0.2)",  g2: "rgba(153,255,228,0.16)", prog: "linear-gradient(90deg,#ffc799,#99ffe4,#ff8080)", accent: "#ffc799", eq: ["#ffc799","#99ffe4","#ffc799","#ff8080"], light: false },
+  "scheme-oxocarbon":  { mode: "scheme", c1: [22,22,22],   c2: [18,18,18],   c3: [32,32,36],   rim: "rgba(255,126,182,0.62)", g1: "rgba(255,126,182,0.26)", g2: "rgba(51,177,255,0.24)",  prog: "linear-gradient(90deg,#ff7eb6,#be95ff,#33b1ff)", accent: "#33b1ff", eq: ["#ff7eb6","#be95ff","#33b1ff","#42be65"], light: false },
+  "scheme-ayu":        { mode: "scheme", c1: [31,36,48],   c2: [25,30,40],   c3: [39,45,60],   rim: "rgba(255,204,102,0.58)", g1: "rgba(255,204,102,0.22)", g2: "rgba(115,208,255,0.22)", prog: "linear-gradient(90deg,#ffae57,#ffcc66,#73d0ff)", accent: "#ffcc66", eq: ["#ffae57","#ffcc66","#73d0ff","#bae67e"], light: false }
 };
 
 function applyGlassOpacity() {
@@ -814,7 +829,9 @@ window.__onRustEvent = (msg) => {
     const badge = document.getElementById("notifBadge");
     badge.innerHTML = n.iconDataUrl ? `<img src="${n.iconDataUrl}" />` : "🔔";
     state.notifActive = true;
-    state.notifRemain = 4.0;
+    const dur = Math.max(2, Math.min(15, state.settings.notificationDurationSec || 4));
+    state.notifTotal = dur;
+    state.notifRemain = dur;
     sScale.v = 1.04; sScale.t = 1.0;
   } else if (msg.type === "collapse") {
     state.pinned = false;
@@ -888,10 +905,11 @@ function loop(ts) {
     });
   }
 
-  // 4s Notification countdown
+  // Notification countdown
   if (state.notifActive) {
     state.notifRemain -= dt;
-    document.getElementById("notifBar").style.transform = `scaleX(${Math.max(0, state.notifRemain / 4.0).toFixed(4)})`;
+    const total = Math.max(1, state.notifTotal || 4.0);
+    document.getElementById("notifBar").style.transform = `scaleX(${Math.max(0, state.notifRemain / total).toFixed(4)})`;
     if (state.notifRemain <= 0) state.notifActive = false;
   }
 
