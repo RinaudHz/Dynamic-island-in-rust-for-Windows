@@ -182,7 +182,7 @@
     <div id="topSpec"></div>
 
     <!-- Compact App View -->
-    <div id="appView" class="view">
+    <div id="appView" class="view active">
       <div id="appArt" class="art-round">♪</div>
       <div id="appTitle" class="ellipsis">Dynamic Island</div>
       <div id="appInlineLyric" class="ellipsis"></div>
@@ -384,7 +384,7 @@ function computeTargets() {
   };
 }
 
-let activeViewId = "appView";
+let activeViewId = "";
 function syncViews(viewId) {
   if (activeViewId === viewId) return;
   activeViewId = viewId;

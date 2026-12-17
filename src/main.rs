@@ -136,6 +136,7 @@ fn main() {
     let ipc_proxy = proxy.clone();
     let island_webview = WebViewBuilder::with_web_context(&mut web_context)
         .with_transparent(true)
+        .with_background_color((0, 0, 0, 0))
         .with_html(ISLAND_HTML)
         .with_ipc_handler(move |req| {
             if let Ok(msg) = serde_json::from_str::<IpcMsg>(req.body()) {
@@ -463,6 +464,7 @@ fn main() {
                         let s_proxy = proxy.clone();
                         if let Ok(wv) = WebViewBuilder::with_web_context(&mut web_context)
                             .with_transparent(true)
+                            .with_background_color((0, 0, 0, 0))
                             .with_html(SETTINGS_HTML)
                             .with_ipc_handler(move |req| {
                                 if let Ok(msg) = serde_json::from_str::<IpcMsg>(req.body()) {
