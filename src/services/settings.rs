@@ -18,10 +18,28 @@ pub struct AppSettings {
     pub show_weather_next_to_clock: bool,
     pub show_transfer_progress: bool,
     pub transfer_display_style: String,
+    #[serde(default = "default_transfer_mode")]
+    pub transfer_display_mode: String,
+    #[serde(default = "default_transfer_interval")]
+    pub transfer_interval_sec: i32,
+    #[serde(default = "default_transfer_duration")]
+    pub transfer_duration_sec: i32,
 }
 
 fn default_theme() -> String {
     "liquid-glass".to_string()
+}
+
+fn default_transfer_mode() -> String {
+    "Always".to_string()
+}
+
+fn default_transfer_interval() -> i32 {
+    20
+}
+
+fn default_transfer_duration() -> i32 {
+    5
 }
 
 impl Default for AppSettings {
@@ -34,6 +52,9 @@ impl Default for AppSettings {
             show_weather_next_to_clock: false,
             show_transfer_progress: true,
             transfer_display_style: "Normal".to_string(),
+            transfer_display_mode: default_transfer_mode(),
+            transfer_interval_sec: default_transfer_interval(),
+            transfer_duration_sec: default_transfer_duration(),
         }
     }
 }
@@ -53,6 +74,11 @@ impl AppSettings {
         ) {
             self.transfer_display_style = "Normal".to_string();
         }
+        if !matches!(self.transfer_display_mode.as_str(), "Always" | "Periodic") {
+            self.transfer_display_mode = default_transfer_mode();
+        }
+        self.transfer_interval_sec = self.transfer_interval_sec.clamp(10, 180);
+        self.transfer_duration_sec = self.transfer_duration_sec.clamp(3, 30);
     }
 }
 

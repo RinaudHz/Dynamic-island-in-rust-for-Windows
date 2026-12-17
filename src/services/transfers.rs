@@ -1,19 +1,29 @@
+use base64::Engine;
+use image::{ImageFormat, RgbaImage};
 use regex::Regex;
 use serde::Serialize;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::fs;
+use std::io::Cursor;
 use std::path::PathBuf;
+use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, SystemTime};
 use windows::core::PCWSTR;
 use windows::Win32::Foundation::{BOOL, HWND, LPARAM};
+use windows::Win32::Graphics::Gdi::{
+    CreateCompatibleDC, CreateDIBSection, DeleteDC, DeleteObject, SelectObject, BITMAPINFO,
+    BITMAPINFOHEADER, BI_RGB, DIB_RGB_COLORS, HBRUSH,
+};
 use windows::Win32::System::Registry::{
     RegCloseKey, RegOpenKeyExW, RegQueryValueExW, HKEY, HKEY_CURRENT_USER, KEY_READ,
 };
 use windows::Win32::System::Threading::{
     OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
 };
+use windows::Win32::UI::Shell::ExtractIconExW;
 use windows::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, GetClassNameW, GetWindowTextW, GetWindowThreadProcessId, IsWindowVisible,
+    DestroyIcon, DrawIconEx, EnumWindows, GetClassNameW, GetWindowTextW, GetWindowThreadProcessId,
+    IsWindowVisible, DI_NORMAL, HICON,
 };
 
 #[derive(Debug, Clone, Serialize, Default)]
@@ -24,6 +34,111 @@ pub struct TransferSnapshot {
     pub action_key: String,
     pub item_name: String,
     pub percent: f64,
+    pub icon_data_url: Option<String>,
+}
+
+static ICON_CACHE: OnceLock<Mutex<HashMap<String, Option<String>>>> = OnceLock::new();
+
+fn extract_exe_icon_data_url(exe_path: &str) -> Option<String> {
+    if exe_path.is_empty() {
+        return None;
+    }
+    let key = exe_path.to_lowercase();
+    let cache = ICON_CACHE.get_or_init(|| Mutex::new(HashMap::new()));
+    if let Ok(guard) = cache.lock() {
+        if let Some(cached) = guard.get(&key) {
+            return cached.clone();
+        }
+    }
+
+    let extracted = extract_icon_png_uncached(exe_path);
+    if let Ok(mut guard) = cache.lock() {
+        guard.insert(key, extracted.clone());
+    }
+    extracted
+}
+
+fn extract_icon_png_uncached(exe_path: &str) -> Option<String> {
+    unsafe {
+        let wpath: Vec<u16> = exe_path.encode_utf16().chain(std::iter::once(0)).collect();
+        let mut hicon = HICON::default();
+        let count = ExtractIconExW(PCWSTR(wpath.as_ptr()), 0, Some(&mut hicon), None, 1);
+        if count == 0 || hicon.is_invalid() {
+            return None;
+        }
+
+        let size: i32 = 32;
+        let hdc = CreateCompatibleDC(None);
+        if hdc.is_invalid() {
+            let _ = DestroyIcon(hicon);
+            return None;
+        }
+
+        let bmi = BITMAPINFO {
+            bmiHeader: BITMAPINFOHEADER {
+                biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32,
+                biWidth: size,
+                biHeight: -size,
+                biPlanes: 1,
+                biBitCount: 32,
+                biCompression: BI_RGB.0,
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+
+        let mut bits: *mut std::ffi::c_void = std::ptr::null_mut();
+        let hbmp = match CreateDIBSection(hdc, &bmi, DIB_RGB_COLORS, &mut bits, None, 0) {
+            Ok(b) if !b.is_invalid() && !bits.is_null() => b,
+            _ => {
+                let _ = DeleteDC(hdc);
+                let _ = DestroyIcon(hicon);
+                return None;
+            }
+        };
+
+        let byte_len = (size * size * 4) as usize;
+        std::ptr::write_bytes(bits as *mut u8, 0, byte_len);
+
+        let old = SelectObject(hdc, hbmp);
+        let draw_ok = DrawIconEx(hdc, 0, 0, hicon, size, size, 0, HBRUSH::default(), DI_NORMAL).is_ok();
+
+        let mut rgba = Vec::with_capacity(byte_len);
+        if draw_ok {
+            let slice = std::slice::from_raw_parts(bits as *const u8, byte_len);
+            let mut any_alpha = false;
+            for chunk in slice.chunks_exact(4) {
+                if chunk[3] != 0 {
+                    any_alpha = true;
+                }
+                rgba.push(chunk[2]); // R
+                rgba.push(chunk[1]); // G
+                rgba.push(chunk[0]); // B
+                rgba.push(chunk[3]); // A
+            }
+            if !any_alpha {
+                for px in rgba.chunks_exact_mut(4) {
+                    if px[0] != 0 || px[1] != 0 || px[2] != 0 {
+                        px[3] = 255;
+                    }
+                }
+            }
+        }
+
+        SelectObject(hdc, old);
+        let _ = DeleteObject(hbmp);
+        let _ = DeleteDC(hdc);
+        let _ = DestroyIcon(hicon);
+
+        if !draw_ok || rgba.len() != byte_len {
+            return None;
+        }
+        let img = RgbaImage::from_raw(size as u32, size as u32, rgba)?;
+        let mut png_bytes = Vec::new();
+        img.write_to(&mut Cursor::new(&mut png_bytes), ImageFormat::Png).ok()?;
+        let b64 = base64::engine::general_purpose::STANDARD.encode(png_bytes);
+        Some(format!("data:image/png;base64,{b64}"))
+    }
 }
 
 pub fn scan_active_transfer() -> TransferSnapshot {
@@ -72,7 +187,8 @@ fn scan_transfer_windows() -> Option<TransferSnapshot> {
 
         let mut pid = 0u32;
         GetWindowThreadProcessId(hwnd, Some(&mut pid));
-        let proc_name = get_process_name(pid).unwrap_or_default().to_lowercase();
+        let (proc_name, exe_path) = get_process_info(pid).unwrap_or_default();
+        let proc_name = proc_name.to_lowercase();
 
         let mut cls_buf = [0u16; 64];
         let clen = GetClassNameW(hwnd, &mut cls_buf);
@@ -145,6 +261,7 @@ fn scan_transfer_windows() -> Option<TransferSnapshot> {
                 cleaned
             },
             percent: pct.clamp(0.0, 100.0),
+            icon_data_url: extract_exe_icon_data_url(&exe_path),
         });
         BOOL(0)
     }
@@ -155,7 +272,7 @@ fn scan_transfer_windows() -> Option<TransferSnapshot> {
     ctx.result
 }
 
-fn get_process_name(pid: u32) -> Option<String> {
+fn get_process_info(pid: u32) -> Option<(String, String)> {
     unsafe {
         let h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid).ok()?;
         let mut buf = [0u16; 512];
@@ -166,11 +283,28 @@ fn get_process_name(pid: u32) -> Option<String> {
             return None;
         }
         let path = String::from_utf16_lossy(&buf[..size as usize]);
-        PathBuf::from(path)
+        let stem = PathBuf::from(&path)
             .file_stem()
             .and_then(|s| s.to_str())
-            .map(|s| s.to_string())
+            .map(|s| s.to_string())?;
+        Some((stem, path))
     }
+}
+
+fn find_steam_exe() -> Option<String> {
+    if let Some(reg_path) = read_steam_reg_path() {
+        let p = PathBuf::from(reg_path.replace('/', "\\")).join("steam.exe");
+        if p.exists() {
+            return Some(p.display().to_string());
+        }
+    }
+    if let Ok(pf86) = std::env::var("ProgramFiles(x86)") {
+        let p = PathBuf::from(pf86).join("Steam").join("steam.exe");
+        if p.exists() {
+            return Some(p.display().to_string());
+        }
+    }
+    None
 }
 
 fn scan_steam_downloads() -> Option<TransferSnapshot> {
@@ -218,12 +352,16 @@ fn scan_steam_downloads() -> Option<TransferSnapshot> {
                     .captures(&content)
                     .map(|c| c[1].to_string())
                     .unwrap_or_else(|| "Steam".to_string());
+                let steam_icon = find_steam_exe()
+                    .as_deref()
+                    .and_then(extract_exe_icon_data_url);
                 return Some(TransferSnapshot {
                     is_active: true,
                     source_app: "Steam".to_string(),
                     action_key: action.to_string(),
                     item_name: name,
                     percent: pct,
+                    icon_data_url: steam_icon,
                 });
             }
         }

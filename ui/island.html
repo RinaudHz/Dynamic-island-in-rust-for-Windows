@@ -198,9 +198,11 @@
   #transferView { display: flex; align-items: center; padding: 8px 14px; gap: 11px; }
   .tr-badge {
     width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
-    background: linear-gradient(135deg, rgba(56,189,248,0.3), rgba(129,140,248,0.3));
-    border: 1px solid rgba(186,230,253,0.55); display: flex; align-items: center; justify-content: center; font-size: 15px;
+    background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(129,140,248,0.22));
+    border: 1px solid rgba(186,230,253,0.45); display: flex; align-items: center; justify-content: center;
+    font-size: 15px; overflow: hidden;
   }
+  .tr-badge img { width: 22px; height: 22px; border-radius: 5px; object-fit: contain; display: block; }
   .tr-body { flex: 1; min-width: 0; }
   .tr-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   #trSource { font-size: 10.5px; font-weight: 600; color: #bae6fd; }
@@ -372,14 +374,15 @@ function send(action, value = null) {
 }
 
 let state = {
-  settings: { glassOpacityPercent: 32, language: "pt-BR", showClockInAppMode: false, showWeatherNextToClock: false, showTransferProgress: true, transferDisplayStyle: "Normal" },
+  settings: { glassOpacityPercent: 32, language: "pt-BR", showClockInAppMode: false, showWeatherNextToClock: false, showTransferProgress: true, transferDisplayStyle: "Normal", transferDisplayMode: "Always", transferIntervalSec: 20, transferDurationSec: 5 },
   media: { hasMedia: false, isPlaying: false, title: "", artist: "", sourceApp: "", thumbnailDataUrl: null, positionSec: 0, durationSec: 0, updatedUnixMs: 0 },
   weather: { hasData: false, temperatureText: "", conditionGlyph: "☀", accentHex: "#FDE047" },
-  transfer: { isActive: false, sourceApp: "", actionKey: "TransferDownloading", itemName: "", percent: 0 },
+  transfer: { isActive: false, sourceApp: "", actionKey: "TransferDownloading", itemName: "", percent: 0, iconDataUrl: null },
   lyrics: { found: false, isSynced: false, lines: [] },
   desktopMode: false, modePref: "auto", startup: false, volume: 50, muted: false,
   expanded: false, pinned: false, lyricsEnabled: false, lyricsLoading: false,
-  notifActive: false, notifRemain: 0
+  notifActive: false, notifRemain: 0,
+  trPopupVisible: true, trPhaseRemain: 5.0, trLastKey: "", trLastMode: "Always"
 };
 
 const T = (k) => (I18N[state.settings.language] || I18N["pt-BR"])[k] || k;
@@ -408,7 +411,8 @@ function computeTargets() {
   const trActive = state.settings.showTransferProgress && state.transfer.isActive;
   const trStyle = state.settings.transferDisplayStyle;
   const trInline = trActive && trStyle === "InlinePill";
-  const trCard = !state.notifActive && !state.expanded && trActive && !trInline;
+  const trPeriodic = (state.settings.transferDisplayMode || "Always") === "Periodic";
+  const trCard = !state.notifActive && !state.expanded && trActive && !trInline && (!trPeriodic || state.trPopupVisible);
 
   if (state.notifActive) return { w: 428, h: 86, y: desk ? 14 : 10, r: 26, view: "notifView" };
   if (state.expanded) return { w: 492 + (hasWeather ? 44 : 0), h: state.lyricsEnabled ? 268 : 206, y: desk ? 14 : 8, r: 28, view: "expView" };
@@ -728,6 +732,12 @@ function renderStaticTexts() {
     const badge = document.getElementById("trBadge");
     badge.style.width = compact ? "26px" : "34px";
     badge.style.height = compact ? "26px" : "34px";
+    if (state.transfer.iconDataUrl) {
+      const icoPx = compact ? "18px" : "22px";
+      badge.innerHTML = `<img src="${state.transfer.iconDataUrl}" style="width:${icoPx};height:${icoPx}" />`;
+    } else {
+      badge.textContent = "⬇";
+    }
   }
 }
 
@@ -847,6 +857,38 @@ function loop(ts) {
     state.notifRemain -= dt;
     document.getElementById("notifBar").style.transform = `scaleX(${Math.max(0, state.notifRemain / 4.0).toFixed(4)})`;
     if (state.notifRemain <= 0) state.notifActive = false;
+  }
+
+  // Periodic Transfer popup cycle (when Normal or CompactBar + Periodic mode)
+  const trActiveNow = state.settings.showTransferProgress && state.transfer.isActive;
+  const trIsCard = trActiveNow && state.settings.transferDisplayStyle !== "InlinePill";
+  const trModeNow = state.settings.transferDisplayMode || "Always";
+  const trDur = Math.max(3, state.settings.transferDurationSec || 5);
+  const trInt = Math.max(10, state.settings.transferIntervalSec || 20);
+  const trKeyNow = trActiveNow ? `${state.transfer.sourceApp}|${state.transfer.itemName}` : "";
+
+  if (!trIsCard || trModeNow !== "Periodic") {
+    state.trPopupVisible = true;
+    state.trPhaseRemain = trDur;
+    state.trLastKey = trKeyNow;
+    state.trLastMode = trModeNow;
+  } else {
+    if (trKeyNow !== state.trLastKey || state.trLastMode !== "Periodic") {
+      state.trLastKey = trKeyNow;
+      state.trLastMode = "Periodic";
+      state.trPopupVisible = true;
+      state.trPhaseRemain = trDur;
+      sScale.v = 1.035; sScale.t = 1.0;
+    } else if (!state.expanded && !state.notifActive) {
+      state.trPhaseRemain -= dt;
+      if (state.trPhaseRemain <= 0) {
+        state.trPopupVisible = !state.trPopupVisible;
+        state.trPhaseRemain = state.trPopupVisible ? trDur : trInt;
+        if (state.trPopupVisible) {
+          sScale.v = 1.035; sScale.t = 1.0;
+        }
+      }
+    }
   }
 
   requestAnimationFrame(loop);

@@ -71,6 +71,11 @@
   input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
   .scale-labels { display: flex; justify-content: space-between; font-size: 10px; color: rgba(255,255,255,0.48); }
   .pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .pills-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 7px; }
+  .sub-divider { border-top: 1px solid rgba(255,255,255,0.12); margin-top: 10px; padding-top: 9px; }
+  .mini-lbl { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.82); }
+  .slider-pair { margin-top: 9px; display: flex; flex-direction: column; gap: 7px; }
+  .slider-item input[type=range] { margin: 5px 0 2px; }
   .pill { height: 31px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.09); color: rgba(255,255,255,0.88); font-size: 11.5px; font-weight: 600; cursor: pointer; }
   .pill.active { background: rgba(56,189,248,0.42); border-color: rgba(186,230,253,0.85); color: #fff; }
 
@@ -177,6 +182,29 @@
             <button id="stNorm" class="pill" onclick="setTrStyle('Normal')">Padrão</button>
             <button id="stComp" class="pill" onclick="setTrStyle('CompactBar')">Barra menor</button>
             <button id="stPill" class="pill" onclick="setTrStyle('InlinePill')">Na pílula</button>
+          </div>
+          <div id="trTimingWrap" class="sub-divider" style="display:none">
+            <div id="sTrModeLbl" class="mini-lbl">Frequência de exibição</div>
+            <div class="pills-2">
+              <button id="tmAlways" class="pill" onclick="setTrMode('Always')">100% do tempo</button>
+              <button id="tmPeriodic" class="pill" onclick="setTrMode('Periodic')">De tempos em tempos</button>
+            </div>
+            <div id="trPeriodicControls" class="slider-pair" style="display:none">
+              <div class="slider-item">
+                <div class="row">
+                  <div id="sTrIntLbl" class="mini-lbl">Mostrar aviso a cada</div>
+                  <div id="sTrIntVal" class="pct">20s</div>
+                </div>
+                <input id="sTrInt" type="range" min="10" max="120" step="5" value="20" oninput="setTrInterval(Number(this.value))" />
+              </div>
+              <div class="slider-item">
+                <div class="row">
+                  <div id="sTrDurLbl" class="mini-lbl">Tempo visível até voltar à pílula</div>
+                  <div id="sTrDurVal" class="pct">5s</div>
+                </div>
+                <input id="sTrDur" type="range" min="3" max="20" step="1" value="5" oninput="setTrDuration(Number(this.value))" />
+              </div>
+            </div>
           </div>
         </div>
 
@@ -300,6 +328,8 @@ const L = {
     weather:"Clima dinâmico ao lado do horário", weatherD:"Ícone de clima e temperatura da sua região",
     tr:"Progresso de downloads e extrações", trD:"Steam, WinRAR, 7-Zip e Explorer",
     norm:"Padrão", comp:"Barra menor", pill:"Na pílula",
+    trMode:"Frequência de exibição", trAlways:"100% do tempo", trPeriodic:"De tempos em tempos",
+    trInt:"Mostrar aviso a cada", trDur:"Tempo visível até voltar à pílula",
     start:"Iniciar junto com o Windows", startD:"Abre automaticamente ao ligar o PC", done:"Concluído"
   },
   "en": {
@@ -314,6 +344,8 @@ const L = {
     weather:"Dynamic weather next to clock", weatherD:"Live weather icon and temperature for your region",
     tr:"Download & extraction progress", trD:"Steam, WinRAR, 7-Zip & Explorer",
     norm:"Standard", comp:"Smaller bar", pill:"In pill",
+    trMode:"Display frequency", trAlways:"100% of the time", trPeriodic:"Periodically",
+    trInt:"Pop up progress every", trDur:"Stay visible before returning",
     start:"Start with Windows", startD:"Launches automatically when your PC starts", done:"Done"
   },
   "es": {
@@ -328,11 +360,13 @@ const L = {
     weather:"Clima dinámico junto a la hora", weatherD:"Icono del clima y temperatura de tu región",
     tr:"Progreso de descargas y extracciones", trD:"Steam, WinRAR, 7-Zip y Explorer",
     norm:"Estándar", comp:"Barra menor", pill:"En píldora",
+    trMode:"Frecuencia de visualización", trAlways:"100% del tiempo", trPeriodic:"Cada cierto tiempo",
+    trInt:"Mostrar progreso cada", trDur:"Tiempo visible antes de volver",
     start:"Iniciar junto con Windows", startD:"Se abre automáticamente al encender el PC", done:"Listo"
   }
 };
 
-let cur = { glassOpacityPercent: 32, language: "pt-BR", theme: "liquid-glass", showClockInAppMode: false, showWeatherNextToClock: false, showTransferProgress: true, transferDisplayStyle: "Normal" };
+let cur = { glassOpacityPercent: 32, language: "pt-BR", theme: "liquid-glass", showClockInAppMode: false, showWeatherNextToClock: false, showTransferProgress: true, transferDisplayStyle: "Normal", transferDisplayMode: "Always", transferIntervalSec: 20, transferDurationSec: 5 };
 let startup = false;
 let activeTab = "general";
 
@@ -343,6 +377,9 @@ function setOpacity(v) { cur.glassOpacityPercent = v; push(); }
 function setLang(l) { cur.language = l; push(); }
 function setTheme(id) { cur.theme = id; push(); }
 function setTrStyle(s) { cur.transferDisplayStyle = s; push(); }
+function setTrMode(m) { cur.transferDisplayMode = m; push(); }
+function setTrInterval(v) { cur.transferIntervalSec = v; push(); }
+function setTrDuration(v) { cur.transferDurationSec = v; push(); }
 function toggle(k) { cur[k] = !cur[k]; push(); }
 
 function switchTab(tab) {
@@ -403,6 +440,11 @@ function render() {
   document.getElementById("stNorm").textContent = t.norm;
   document.getElementById("stComp").textContent = t.comp;
   document.getElementById("stPill").textContent = t.pill;
+  document.getElementById("sTrModeLbl").textContent = t.trMode;
+  document.getElementById("tmAlways").textContent = t.trAlways;
+  document.getElementById("tmPeriodic").textContent = t.trPeriodic;
+  document.getElementById("sTrIntLbl").textContent = t.trInt;
+  document.getElementById("sTrDurLbl").textContent = t.trDur;
   document.getElementById("sStartLbl").textContent = t.start;
   document.getElementById("sStartDesc").textContent = t.startD;
   document.getElementById("sDone").textContent = t.done;
@@ -420,6 +462,19 @@ function render() {
   document.getElementById("stComp").classList.toggle("active", cur.transferDisplayStyle === "CompactBar");
   document.getElementById("stPill").classList.toggle("active", cur.transferDisplayStyle === "InlinePill");
   document.getElementById("trPills").style.opacity = cur.showTransferProgress ? "1" : "0.4";
+
+  const showTiming = cur.showTransferProgress && (cur.transferDisplayStyle === "Normal" || cur.transferDisplayStyle === "CompactBar");
+  document.getElementById("trTimingWrap").style.display = showTiming ? "block" : "none";
+  const trMode = cur.transferDisplayMode || "Always";
+  document.getElementById("tmAlways").classList.toggle("active", trMode === "Always");
+  document.getElementById("tmPeriodic").classList.toggle("active", trMode === "Periodic");
+  document.getElementById("trPeriodicControls").style.display = (showTiming && trMode === "Periodic") ? "flex" : "none";
+  const iv = cur.transferIntervalSec || 20;
+  const du = cur.transferDurationSec || 5;
+  document.getElementById("sTrInt").value = iv;
+  document.getElementById("sTrIntVal").textContent = `${iv}s`;
+  document.getElementById("sTrDur").value = du;
+  document.getElementById("sTrDurVal").textContent = `${du}s`;
 
   for (const th of ALL_THEMES) {
     const el = document.getElementById("th_" + th.id);
