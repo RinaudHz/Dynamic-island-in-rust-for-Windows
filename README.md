@@ -21,7 +21,7 @@
 <br />
 
 <p>
-  <a href="https://github.com/RinaudHz/dynamic-island-rust/releases/latest/download/dynamic-island-rust.exe">
+  <a href="https://github.com/RinaudHz/dynamic-island-rust/releases/latest/download/DynamicIslandRust-Setup.exe">
     <img src="docs/badges/download-cta.svg" alt="Baixar Dynamic Island Rust" />
   </a>
 </p>
@@ -122,5 +122,5 @@ dynamic-rust/
 ---
 
 <div align="center">
-  <sub>Dynamic Island for Windows • Rust Edition</sub>
+  <sub>Dynamic Island for Windows • Rust Edition • Co-authored-by Antigravity</sub>
 </div>
