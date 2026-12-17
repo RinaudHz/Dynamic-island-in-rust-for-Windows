@@ -35,14 +35,6 @@ pub fn configure_overlay_window(hwnd: HWND) {
         let mut ex = GetWindowLongW(hwnd, GWL_EXSTYLE);
         ex |= (WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE).0 as i32;
         SetWindowLongW(hwnd, GWL_EXSTYLE, ex);
-
-        let margins = MARGINS {
-            cxLeftWidth: -1,
-            cxRightWidth: -1,
-            cyTopHeight: -1,
-            cyBottomHeight: -1,
-        };
-        let _ = DwmExtendFrameIntoClientArea(hwnd, &margins);
         ensure_topmost(hwnd);
     }
 }
@@ -65,7 +57,7 @@ pub fn set_click_through(hwnd: HWND, enabled: bool) {
     unsafe {
         let mut ex = GetWindowLongW(hwnd, GWL_EXSTYLE);
         if enabled {
-            ex |= (WS_EX_LAYERED | WS_EX_TRANSPARENT).0 as i32;
+            ex |= WS_EX_TRANSPARENT.0 as i32;
         } else {
             ex &= !(WS_EX_TRANSPARENT.0 as i32);
         }

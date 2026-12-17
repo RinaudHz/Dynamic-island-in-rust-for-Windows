@@ -16,7 +16,7 @@ use std::time::{Duration, Instant};
 use tao::dpi::{LogicalPosition, LogicalSize};
 use tao::event::{Event, WindowEvent};
 use tao::event_loop::{ControlFlow, EventLoopBuilder};
-use tao::platform::windows::WindowExtWindows;
+use tao::platform::windows::{WindowBuilderExtWindows, WindowExtWindows};
 use tao::window::{Window, WindowBuilder};
 use tray_icon::menu::{Menu, MenuEvent, MenuItem};
 use tray_icon::{Icon, TrayIconBuilder};
@@ -116,6 +116,9 @@ fn main() {
         .with_title("Dynamic Island")
         .with_decorations(false)
         .with_transparent(true)
+        .with_undecorated_shadow(false)
+        .with_no_redirection_bitmap(true)
+        .with_skip_taskbar(true)
         .with_always_on_top(true)
         .with_resizable(false)
         .with_inner_size(LogicalSize::new(WIN_W, WIN_H))
@@ -468,9 +471,11 @@ fn main() {
                         .with_title("Configurações — Dynamic Island")
                         .with_decorations(false)
                         .with_transparent(true)
+                        .with_undecorated_shadow(false)
+                        .with_no_redirection_bitmap(true)
                         .with_always_on_top(true)
                         .with_resizable(false)
-                        .with_inner_size(LogicalSize::new(506.0, 590.0))
+                        .with_inner_size(LogicalSize::new(512.0, 668.0))
                         .build(event_loop_window_target)
                     {
                         let s_proxy = proxy.clone();
