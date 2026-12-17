@@ -3,6 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <style>
+  :root {
+    --accent: #bae6fd;
+    --eq1: #7dd3fc;
+    --eq2: #c4b5fd;
+    --eq3: #38bdf8;
+    --eq4: #e9d5ff;
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
   html, body {
     width: 100%; height: 100%; overflow: hidden;
@@ -61,7 +68,7 @@
   #appTitle { font-size: 11.5px; font-weight: 600; max-width: 130px; }
   #appInlineLyric {
     position: relative; height: 16px; line-height: 16px;
-    font-size: 11px; color: #bae6fd; font-weight: 500;
+    font-size: 11px; color: var(--accent); font-weight: 500;
     flex: 1; min-width: 0; display: none; overflow: hidden;
   }
   .inline-lyric-line {
@@ -69,16 +76,16 @@
     transition: transform 0.42s cubic-bezier(.22,1,.36,1), opacity 0.36s ease, filter 0.36s ease;
     will-change: transform, opacity, filter;
   }
-  #appInlineTransfer { font-size: 11px; color: #7dd3fc; font-weight: 700; display: none; white-space: nowrap; }
+  #appInlineTransfer { font-size: 11px; color: var(--accent); font-weight: 700; display: none; white-space: nowrap; }
   .weather-chip { display: none; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; white-space: nowrap; }
   .clock-mini { display: none; font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.88); white-space: nowrap; }
 
   /* Equalizer */
   .eq { display: flex; align-items: flex-end; gap: 2px; height: 14px; flex-shrink: 0; }
-  .eq span { width: 2.5px; border-radius: 1.5px; background: #7dd3fc; transition: height 0.14s ease; }
-  .eq span:nth-child(2) { background: #c4b5fd; }
-  .eq span:nth-child(3) { background: #38bdf8; }
-  .eq span:nth-child(4) { background: #e9d5ff; }
+  .eq span { width: 2.5px; border-radius: 1.5px; background: var(--eq1); transition: height 0.14s ease, background 0.35s ease; }
+  .eq span:nth-child(2) { background: var(--eq2); }
+  .eq span:nth-child(3) { background: var(--eq3); }
+  .eq span:nth-child(4) { background: var(--eq4); }
 
   /* Desktop Compact View */
   #deskView { display: flex; align-items: center; padding: 0 11px; gap: 10px; }
@@ -88,10 +95,10 @@
   #deskSub { font-size: 10.5px; color: rgba(255,255,255,0.78); }
   #deskLyric {
     position: relative; height: 15px; line-height: 15px;
-    font-size: 10.5px; color: #bae6fd; font-weight: 500;
+    font-size: 10.5px; color: var(--accent); font-weight: 500;
     margin-top: 2px; display: none; overflow: hidden;
   }
-  #deskTransferBadge { display: none; padding: 2px 7px; border-radius: 9px; background: rgba(56,189,248,0.2); border: 1px solid rgba(125,211,252,0.45); font-size: 11px; font-weight: 700; color: #bae6fd; white-space: nowrap; }
+  #deskTransferBadge { display: none; padding: 2px 7px; border-radius: 9px; background: rgba(56,189,248,0.2); border: 1px solid rgba(125,211,252,0.45); font-size: 11px; font-weight: 700; color: var(--accent); white-space: nowrap; }
   #deskClock { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.92); }
 
   /* Expanded View */
@@ -190,7 +197,7 @@
   }
   .notif-badge img { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; }
   .notif-text { flex: 1; min-width: 0; }
-  #notifApp { font-size: 10.5px; font-weight: 600; color: #bae6fd; }
+  #notifApp { font-size: 10.5px; font-weight: 600; color: var(--accent); }
   #notifTitle { font-size: 13.5px; font-weight: 700; margin-top: 1px; }
   #notifBody { font-size: 11.5px; color: rgba(255,255,255,0.82); margin-top: 1px; }
 
@@ -205,7 +212,7 @@
   .tr-badge img { width: 22px; height: 22px; border-radius: 5px; object-fit: contain; display: block; }
   .tr-body { flex: 1; min-width: 0; }
   .tr-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  #trSource { font-size: 10.5px; font-weight: 600; color: #bae6fd; }
+  #trSource { font-size: 10.5px; font-weight: 600; color: var(--accent); }
   #trPct { font-size: 11.5px; font-weight: 700; }
   #trItem { font-size: 12px; font-weight: 600; margin: 1px 0 5px; }
 </style>
@@ -617,7 +624,21 @@ const THEME_MAP = {
   "matte-terracotta":{ mode: "matte", c1: [77,42,36],    c2: [77,42,36],    c3: [77,42,36],    rim: "rgba(254,202,202,0.2)",  g1: "transparent", g2: "transparent", prog: "linear-gradient(90deg,#fecaca,#f87171)", light: false },
   "matte-plum":      { mode: "matte", c1: [56,35,58],    c2: [56,35,58],    c3: [56,35,58],    rim: "rgba(233,213,255,0.2)",  g1: "transparent", g2: "transparent", prog: "linear-gradient(90deg,#f3e8ff,#c084fc)", light: false },
   "matte-sand":      { mode: "matte", c1: [63,56,47],    c2: [63,56,47],    c3: [63,56,47],    rim: "rgba(253,230,138,0.2)",  g1: "transparent", g2: "transparent", prog: "linear-gradient(90deg,#fef3c7,#fbbf24)", light: false },
-  "matte-porcelain": { mode: "matte", c1: [216,220,227], c2: [216,220,227], c3: [216,220,227], rim: "rgba(15,23,42,0.16)",    g1: "transparent", g2: "transparent", prog: "linear-gradient(90deg,#0284c7,#4f46e5)", light: true }
+  "matte-porcelain": { mode: "matte", c1: [216,220,227], c2: [216,220,227], c3: [216,220,227], rim: "rgba(15,23,42,0.16)",    g1: "transparent", g2: "transparent", prog: "linear-gradient(90deg,#0284c7,#4f46e5)", light: true },
+
+  // Color Schemes (curated palettes with full accent & equalizer tinting)
+  "scheme-dracula":    { mode: "scheme", c1: [40,42,54],   c2: [33,34,44],   c3: [48,50,66],   rim: "rgba(189,147,249,0.58)", g1: "rgba(189,147,249,0.26)", g2: "rgba(255,121,198,0.22)", prog: "linear-gradient(90deg,#ff79c6,#bd93f9,#50fa7b)", accent: "#ff79c6", eq: ["#ff79c6","#bd93f9","#8be9fd","#50fa7b"], light: false },
+  "scheme-catppuccin": { mode: "scheme", c1: [30,30,46],   c2: [24,24,37],   c3: [42,40,62],   rim: "rgba(203,166,247,0.55)", g1: "rgba(203,166,247,0.24)", g2: "rgba(245,194,231,0.2)",  prog: "linear-gradient(90deg,#f5c2e7,#cba6f7,#89dceb)", accent: "#f5c2e7", eq: ["#f5c2e7","#cba6f7","#89b4fa","#94e2d5"], light: false },
+  "scheme-tokyo":      { mode: "scheme", c1: [26,27,38],   c2: [22,22,30],   c3: [36,40,59],   rim: "rgba(122,162,247,0.58)", g1: "rgba(122,162,247,0.26)", g2: "rgba(187,154,247,0.22)", prog: "linear-gradient(90deg,#7aa2f7,#bb9af7,#7dcfff)", accent: "#7dcfff", eq: ["#7aa2f7","#bb9af7","#7dcfff","#9ece6a"], light: false },
+  "scheme-nord":       { mode: "scheme", c1: [46,52,64],   c2: [38,44,56],   c3: [59,66,82],   rim: "rgba(136,192,208,0.52)", g1: "rgba(136,192,208,0.22)", g2: "rgba(129,161,193,0.18)", prog: "linear-gradient(90deg,#8fbcbb,#88c0d0,#81a1c1)", accent: "#88c0d0", eq: ["#8fbcbb","#88c0d0","#81a1c1","#b48ead"], light: false },
+  "scheme-gruvbox":    { mode: "scheme", c1: [40,40,40],   c2: [29,32,33],   c3: [60,56,54],   rim: "rgba(250,189,47,0.56)",  g1: "rgba(254,128,25,0.24)",  g2: "rgba(250,189,47,0.2)",   prog: "linear-gradient(90deg,#fb4934,#fabd2f,#b8bb26)", accent: "#fabd2f", eq: ["#fb4934","#fe8019","#fabd2f","#b8bb26"], light: false },
+  "scheme-synthwave":  { mode: "scheme", c1: [36,27,47],   c2: [26,18,38],   c3: [48,28,68],   rim: "rgba(255,126,219,0.65)", g1: "rgba(255,126,219,0.3)",  g2: "rgba(54,249,246,0.28)",  prog: "linear-gradient(90deg,#ff7edb,#f97e72,#36f9f6)", accent: "#36f9f6", eq: ["#ff7edb","#f97e72","#fede5d","#36f9f6"], light: false },
+  "scheme-monokai":    { mode: "scheme", c1: [45,42,46],   c2: [34,31,34],   c3: [58,54,60],   rim: "rgba(255,216,102,0.55)", g1: "rgba(255,97,136,0.24)",  g2: "rgba(255,216,102,0.2)",  prog: "linear-gradient(90deg,#ff6188,#ffd866,#a9dc76)", accent: "#ffd866", eq: ["#ff6188","#fc9867","#ffd866","#a9dc76"], light: false },
+  "scheme-rosepine":   { mode: "scheme", c1: [25,23,36],   c2: [31,29,46],   c3: [38,35,58],   rim: "rgba(235,188,186,0.56)", g1: "rgba(235,111,146,0.24)", g2: "rgba(196,167,231,0.22)", prog: "linear-gradient(90deg,#eb6f92,#ebbcba,#c4a7e7)", accent: "#ebbcba", eq: ["#eb6f92","#f6c177","#ebbcba","#c4a7e7"], light: false },
+  "scheme-onedark":    { mode: "scheme", c1: [40,44,52],   c2: [33,37,43],   c3: [50,56,68],   rim: "rgba(97,175,239,0.54)",  g1: "rgba(97,175,239,0.24)",  g2: "rgba(198,120,221,0.22)", prog: "linear-gradient(90deg,#61afef,#c678dd,#98c379)", accent: "#61afef", eq: ["#61afef","#c678dd","#56b6c2","#98c379"], light: false },
+  "scheme-matcha":     { mode: "scheme", c1: [29,42,34],   c2: [22,33,26],   c3: [38,54,44],   rim: "rgba(167,243,208,0.5)",  g1: "rgba(110,231,183,0.24)", g2: "rgba(253,230,138,0.2)",  prog: "linear-gradient(90deg,#6ee7b7,#a7f3d0,#fde68a)", accent: "#a7f3d0", eq: ["#6ee7b7","#a7f3d0","#fde68a","#34d399"], light: false },
+  "scheme-solarized":  { mode: "scheme", c1: [0,43,54],    c2: [7,54,66],    c3: [0,56,70],    rim: "rgba(42,161,152,0.58)",  g1: "rgba(42,161,152,0.26)",  g2: "rgba(181,137,0,0.22)",   prog: "linear-gradient(90deg,#2aa198,#268bd2,#b58900)", accent: "#2aa198", eq: ["#2aa198","#268bd2","#b58900","#859900"], light: false },
+  "scheme-cyberlime":  { mode: "scheme", c1: [17,20,19],   c2: [12,15,14],   c3: [24,32,26],   rim: "rgba(163,230,53,0.62)",  g1: "rgba(163,230,53,0.26)",  g2: "rgba(34,211,238,0.22)",  prog: "linear-gradient(90deg,#84cc16,#bef264,#22d3ee)", accent: "#bef264", eq: ["#84cc16","#a3e635","#bef264","#22d3ee"], light: false }
 };
 
 function applyGlassOpacity() {
@@ -626,6 +647,14 @@ function applyGlassOpacity() {
   const c1El = document.getElementById("caustic1");
   const c2El = document.getElementById("caustic2");
   const specEl = document.getElementById("topSpec");
+  const rootStyle = document.documentElement.style;
+
+  rootStyle.setProperty("--accent", th.accent || "#bae6fd");
+  const eq = th.eq || ["#7dd3fc", "#c4b5fd", "#38bdf8", "#e9d5ff"];
+  rootStyle.setProperty("--eq1", eq[0]);
+  rootStyle.setProperty("--eq2", eq[1]);
+  rootStyle.setProperty("--eq3", eq[2]);
+  rootStyle.setProperty("--eq4", eq[3]);
 
   if (th.mode === "matte") {
     island.style.background = `rgba(${th.c1[0]},${th.c1[1]},${th.c1[2]},0.97)`;
@@ -639,6 +668,13 @@ function applyGlassOpacity() {
     c1El.style.opacity = "0.45";
     c2El.style.opacity = "0.35";
     specEl.style.opacity = "0.55";
+  } else if (th.mode === "scheme") {
+    const pct = Math.max(0.72, Math.min(0.96, userPct + 0.45));
+    island.style.background = `linear-gradient(135deg, rgba(${th.c1[0]},${th.c1[1]},${th.c1[2]},${pct.toFixed(2)}) 0%, rgba(${th.c2[0]},${th.c2[1]},${th.c2[2]},${pct.toFixed(2)}) 52%, rgba(${th.c3[0]},${th.c3[1]},${th.c3[2]},${pct.toFixed(2)}) 100%)`;
+    island.style.boxShadow = "0 10px 28px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.22)";
+    c1El.style.opacity = "0.85";
+    c2El.style.opacity = "0.75";
+    specEl.style.opacity = "0.4";
   } else {
     const pct = th.mode === "gradient" ? Math.max(0.28, userPct) : userPct;
     const mid = Math.max(0.08, pct * 0.84);

@@ -186,8 +186,8 @@
           <div id="trTimingWrap" class="sub-divider" style="display:none">
             <div id="sTrModeLbl" class="mini-lbl">Frequência de exibição</div>
             <div class="pills-2">
-              <button id="tmAlways" class="pill" onclick="setTrMode('Always')">100% do tempo</button>
-              <button id="tmPeriodic" class="pill" onclick="setTrMode('Periodic')">De tempos em tempos</button>
+              <button id="tmAlways" class="pill" onclick="setTrMode('Always')">Sempre</button>
+              <button id="tmPeriodic" class="pill" onclick="setTrMode('Periodic')">Em intervalos</button>
             </div>
             <div id="trPeriodicControls" class="slider-pair" style="display:none">
               <div class="slider-item">
@@ -254,7 +254,7 @@
         </div>
 
         <!-- Matte Colors -->
-        <div class="box" style="margin-bottom:2px">
+        <div class="box">
           <div class="theme-cat-head">
             <div>
               <div id="catMatteLbl" class="lbl">Cores Foscas</div>
@@ -263,6 +263,18 @@
             <div id="catMatteCnt" class="pct">8</div>
           </div>
           <div id="gridMatte" class="theme-grid"></div>
+        </div>
+
+        <!-- Color Schemes -->
+        <div class="box" style="margin-bottom:2px">
+          <div class="theme-cat-head">
+            <div>
+              <div id="catSchemeLbl" class="lbl">Esquemas de Cores</div>
+              <div id="catSchemeDesc" class="theme-cat-sub">Paletas completas que alteram fundo, borda, letras e equalizador</div>
+            </div>
+            <div id="catSchemeCnt" class="pct">12</div>
+          </div>
+          <div id="gridScheme" class="theme-grid"></div>
         </div>
       </div>
     </div>
@@ -311,9 +323,23 @@ const THEME_GROUPS = {
     { id: "matte-plum",       name: "Ameixa",     swatch: "#38233a", cls: "matte" },
     { id: "matte-sand",       name: "Areia",      swatch: "#3f382f", cls: "matte" },
     { id: "matte-porcelain",  name: "Porcelana",  swatch: "#d8dce3", cls: "matte" }
+  ],
+  scheme: [
+    { id: "scheme-dracula",    name: "Dracula",     swatch: "linear-gradient(135deg,#282a36 45%,#bd93f9 45%,#ff79c6 100%)", cls: "" },
+    { id: "scheme-catppuccin", name: "Catppuccin",  swatch: "linear-gradient(135deg,#1e1e2e 45%,#cba6f7 45%,#f5c2e7 100%)", cls: "" },
+    { id: "scheme-tokyo",      name: "Tokyo Night", swatch: "linear-gradient(135deg,#1a1b26 45%,#7aa2f7 45%,#7dcfff 100%)", cls: "" },
+    { id: "scheme-nord",       name: "Nord",        swatch: "linear-gradient(135deg,#2e3440 45%,#88c0d0 45%,#8fbcbb 100%)", cls: "" },
+    { id: "scheme-gruvbox",    name: "Gruvbox",     swatch: "linear-gradient(135deg,#282828 45%,#fabd2f 45%,#fe8019 100%)", cls: "" },
+    { id: "scheme-synthwave",  name: "Synthwave",   swatch: "linear-gradient(135deg,#241b2f 45%,#ff7edb 45%,#36f9f6 100%)", cls: "" },
+    { id: "scheme-monokai",    name: "Monokai Pro", swatch: "linear-gradient(135deg,#2d2a2e 45%,#ffd866 45%,#ff6188 100%)", cls: "" },
+    { id: "scheme-rosepine",   name: "Rosé Pine",   swatch: "linear-gradient(135deg,#191724 45%,#ebbcba 45%,#c4a7e7 100%)", cls: "" },
+    { id: "scheme-onedark",    name: "One Dark",    swatch: "linear-gradient(135deg,#282c34 45%,#61afef 45%,#c678dd 100%)", cls: "" },
+    { id: "scheme-matcha",     name: "Matcha",      swatch: "linear-gradient(135deg,#1d2a22 45%,#6ee7b7 45%,#fde68a 100%)", cls: "" },
+    { id: "scheme-solarized",  name: "Solarized",   swatch: "linear-gradient(135deg,#002b36 45%,#2aa198 45%,#b58900 100%)", cls: "" },
+    { id: "scheme-cyberlime",  name: "Cyber Lime",  swatch: "linear-gradient(135deg,#111413 45%,#a3e635 45%,#22d3ee 100%)", cls: "" }
   ]
 };
-const ALL_THEMES = [...THEME_GROUPS.glass, ...THEME_GROUPS.gradient, ...THEME_GROUPS.solid, ...THEME_GROUPS.matte];
+const ALL_THEMES = [...THEME_GROUPS.glass, ...THEME_GROUPS.gradient, ...THEME_GROUPS.solid, ...THEME_GROUPS.matte, ...THEME_GROUPS.scheme];
 
 const L = {
   "pt-BR": {
@@ -323,12 +349,13 @@ const L = {
     catGrad:"Gradientes", catGradD:"Transições vibrantes com brilho ambiente",
     catSolid:"Cores Sólidas", catSolidD:"Acabamento sólido brilhante de alto contraste",
     catMatte:"Cores Foscas", catMatteD:"Acabamento fosco aveludado sem brilho especular",
+    catScheme:"Esquemas de Cores", catSchemeD:"Paletas completas que alteram fundo, borda, letras e equalizador",
     glass:"Efeito Translúcido (Vidro)", clear:"Cristalino (10%)", bal:"Equilibrado", frost:"Fosco (95%)",
     lang:"Idioma do Aplicativo", clock:"Mostrar relógio no Modo App", clockD:"Exibe a hora atual na pílula compacta",
     weather:"Clima dinâmico ao lado do horário", weatherD:"Ícone de clima e temperatura da sua região",
     tr:"Progresso de downloads e extrações", trD:"Steam, WinRAR, 7-Zip e Explorer",
     norm:"Padrão", comp:"Barra menor", pill:"Na pílula",
-    trMode:"Frequência de exibição", trAlways:"100% do tempo", trPeriodic:"De tempos em tempos",
+    trMode:"Frequência de exibição", trAlways:"Sempre", trPeriodic:"Em intervalos",
     trInt:"Mostrar aviso a cada", trDur:"Tempo visível até voltar à pílula",
     start:"Iniciar junto com o Windows", startD:"Abre automaticamente ao ligar o PC", done:"Concluído"
   },
@@ -339,12 +366,13 @@ const L = {
     catGrad:"Gradients", catGradD:"Vibrant multi-stop blends with ambient glow",
     catSolid:"Solid Colors", catSolidD:"Clean glossy high-contrast solid finish",
     catMatte:"Matte Colors", catMatteD:"Velvety low-gloss matte finish with zero glare",
+    catScheme:"Color Schemes", catSchemeD:"Curated palettes styling surface, border, lyrics & equalizer",
     glass:"Translucent Glass Effect", clear:"Crystal (10%)", bal:"Balanced", frost:"Frosted (95%)",
     lang:"Application Language", clock:"Show clock in App Mode", clockD:"Displays the current time in the compact pill",
     weather:"Dynamic weather next to clock", weatherD:"Live weather icon and temperature for your region",
     tr:"Download & extraction progress", trD:"Steam, WinRAR, 7-Zip & Explorer",
     norm:"Standard", comp:"Smaller bar", pill:"In pill",
-    trMode:"Display frequency", trAlways:"100% of the time", trPeriodic:"Periodically",
+    trMode:"Display frequency", trAlways:"Always", trPeriodic:"At intervals",
     trInt:"Pop up progress every", trDur:"Stay visible before returning",
     start:"Start with Windows", startD:"Launches automatically when your PC starts", done:"Done"
   },
@@ -355,12 +383,13 @@ const L = {
     catGrad:"Degradados", catGradD:"Transiciones vibrantes con brillo ambiental",
     catSolid:"Colores Sólidos", catSolidD:"Acabado sólido brillante de alto contraste",
     catMatte:"Colores Mate", catMatteD:"Acabado mate aterciopelado sin brillo especular",
+    catScheme:"Esquemas de Color", catSchemeD:"Paletas completas que cambian fondo, borde, letras y ecualizador",
     glass:"Efecto Translúcido (Vidrio)", clear:"Cristalino (10%)", bal:"Equilibrado", frost:"Esmerilado (95%)",
     lang:"Idioma de la Aplicación", clock:"Mostrar reloj en Modo App", clockD:"Muestra la hora actual en la píldora compacta",
     weather:"Clima dinámico junto a la hora", weatherD:"Icono del clima y temperatura de tu región",
     tr:"Progreso de descargas y extracciones", trD:"Steam, WinRAR, 7-Zip y Explorer",
     norm:"Estándar", comp:"Barra menor", pill:"En píldora",
-    trMode:"Frecuencia de visualización", trAlways:"100% del tiempo", trPeriodic:"Cada cierto tiempo",
+    trMode:"Frecuencia de visualización", trAlways:"Siempre", trPeriodic:"En intervalos",
     trInt:"Mostrar progreso cada", trDur:"Tiempo visible antes de volver",
     start:"Iniciar junto con Windows", startD:"Se abre automáticamente al encender el PC", done:"Listo"
   }
@@ -405,10 +434,12 @@ function buildThemeGrids() {
   renderGrid("gridGradient", THEME_GROUPS.gradient);
   renderGrid("gridSolid", THEME_GROUPS.solid);
   renderGrid("gridMatte", THEME_GROUPS.matte);
+  renderGrid("gridScheme", THEME_GROUPS.scheme);
   document.getElementById("catGlassCnt").textContent = THEME_GROUPS.glass.length;
   document.getElementById("catGradCnt").textContent = THEME_GROUPS.gradient.length;
   document.getElementById("catSolidCnt").textContent = THEME_GROUPS.solid.length;
   document.getElementById("catMatteCnt").textContent = THEME_GROUPS.matte.length;
+  document.getElementById("catSchemeCnt").textContent = THEME_GROUPS.scheme.length;
   document.getElementById("tabThemeCount").textContent = ALL_THEMES.length;
 }
 
@@ -426,6 +457,8 @@ function render() {
   document.getElementById("catSolidDesc").textContent = t.catSolidD;
   document.getElementById("catMatteLbl").textContent = t.catMatte;
   document.getElementById("catMatteDesc").textContent = t.catMatteD;
+  document.getElementById("catSchemeLbl").textContent = t.catScheme;
+  document.getElementById("catSchemeDesc").textContent = t.catSchemeD;
   document.getElementById("sGlassLbl").textContent = t.glass;
   document.getElementById("sClear").textContent = t.clear;
   document.getElementById("sBal").textContent = t.bal;
