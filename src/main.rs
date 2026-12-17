@@ -37,6 +37,7 @@ enum UserEvent {
     PushNotification(AppNotification),
     OpenSettings,
     CloseSettings,
+    DragSettings,
     ToggleClickThrough,
     EnableClickThrough,
     SetIgnoreCursor(bool),
@@ -503,6 +504,9 @@ fn main() {
                                         "closeSettings" => {
                                             let _ = s_proxy.send_event(UserEvent::CloseSettings);
                                         }
+                                        "dragSettings" => {
+                                            let _ = s_proxy.send_event(UserEvent::DragSettings);
+                                        }
                                         _ => {}
                                     }
                                 }
@@ -540,6 +544,11 @@ fn main() {
                 }
                 UserEvent::CloseSettings => {
                     settings_win = None;
+                }
+                UserEvent::DragSettings => {
+                    if let Some((ref w, _)) = settings_win {
+                        let _ = w.drag_window();
+                    }
                 }
                 UserEvent::ExitApp => {
                     *control_flow = ControlFlow::Exit;

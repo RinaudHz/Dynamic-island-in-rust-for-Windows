@@ -18,6 +18,8 @@
     border: 1.25px solid rgba(255,255,255,0.34);
     box-shadow: 0 14px 32px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.35);
   }
+  .drag-header { cursor: grab; flex-shrink: 0; }
+  .drag-header:active { cursor: grabbing; }
   .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-shrink: 0; }
   .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 10px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); font-size: 10px; font-weight: 700; color: #bae6fd; }
   .badge i { width: 6px; height: 6px; border-radius: 50%; background: #7dd3fc; display: block; }
@@ -111,12 +113,14 @@
 <body>
 <div class="shell">
   <div class="card">
-    <div class="top">
-      <div class="badge"><i></i><span>CONFIGURAÇÕES • RUST</span></div>
-      <button class="close" onclick="send('closeSettings')">✕</button>
+    <div class="drag-header" onmousedown="startDrag(event)">
+      <div class="top">
+        <div class="badge"><i></i><span>CONFIGURAÇÕES • RUST</span></div>
+        <button class="close" onmousedown="event.stopPropagation()" onclick="send('closeSettings')">✕</button>
+      </div>
+      <h1 id="sTitle">Personalizar Dynamic Island</h1>
+      <div id="sSub" class="sub">Ajuste temas, transparência, idioma, clima e progresso em tempo real</div>
     </div>
-    <h1 id="sTitle">Personalizar Dynamic Island</h1>
-    <div id="sSub" class="sub">Ajuste temas, transparência, idioma, clima e progresso em tempo real</div>
 
     <!-- Top Tab Navigation -->
     <div class="tabs">
@@ -333,6 +337,7 @@ let startup = false;
 let activeTab = "general";
 
 function send(action, value = null) { if (window.ipc) window.ipc.postMessage(JSON.stringify({ action, value })); }
+function startDrag(e) { if (e.button === 0) send("dragSettings"); }
 function push() { send("updateSettings", cur); render(); }
 function setOpacity(v) { cur.glassOpacityPercent = v; push(); }
 function setLang(l) { cur.language = l; push(); }

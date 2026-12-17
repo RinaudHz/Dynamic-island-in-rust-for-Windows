@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden; background: transparent;
+    font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: #fff;
+  }
+  .shell { width: 100vw; height: 100vh; padding: 12px; display: flex; }
+  .card {
+    flex: 1; display: flex; flex-direction: column; overflow: hidden;
+    padding: 20px 22px 18px; border-radius: 26px;
+    background: linear-gradient(145deg, rgba(15,22,40,0.97), rgba(8,12,23,0.96), rgba(21,29,50,0.97));
+    border: 1.25px solid rgba(255,255,255,0.32);
+    box-shadow: 0 16px 36px rgba(0,0,0,0.58), inset 0 1px 0 rgba(255,255,255,0.32);
+  }
+  .drag-header { cursor: grab; flex-shrink: 0; }
+  .drag-header:active { cursor: grabbing; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 10px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); font-size: 10px; font-weight: 700; color: #bae6fd; letter-spacing: 0.4px; }
+  .badge i { width: 6px; height: 6px; border-radius: 50%; background: #7dd3fc; display: block; }
+  .close { width: 28px; height: 28px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.24); background: rgba(255,255,255,0.1); color: #fff; cursor: pointer; }
+  .close:hover { background: rgba(248,113,113,0.35); }
+
+  .hero { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .app-ico {
+    width: 58px; height: 58px; border-radius: 16px; flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.28); overflow: hidden;
+    background: rgba(255,255,255,0.08); box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  }
+  .app-ico img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero h1 { font-size: 21px; font-weight: 700; line-height: 1.15; }
+  .hero .sub { font-size: 12px; color: rgba(255,255,255,0.68); margin-top: 3px; }
+
+  .scroll-body { flex: 1; overflow-y: auto; padding-right: 2px; }
+  .box {
+    border-radius: 14px; background: rgba(255,255,255,0.075);
+    border: 1px solid rgba(255,255,255,0.14); padding: 10px 13px; margin-bottom: 8px;
+  }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .opt-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .opt-ico {
+    width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(56,189,248,0.16); border: 1px solid rgba(125,211,252,0.28); font-size: 13px;
+  }
+  .lbl { font-size: 12.5px; font-weight: 600; }
+  .desc { font-size: 10.5px; color: rgba(255,255,255,0.56); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 330px; }
+
+  .pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 7px; }
+  .pill { height: 29px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.88); font-size: 11.5px; font-weight: 600; cursor: pointer; }
+  .pill.active { background: rgba(56,189,248,0.42); border-color: rgba(186,230,253,0.85); color: #fff; }
+
+  .sw { width: 40px; height: 22px; border-radius: 11px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); position: relative; cursor: pointer; flex-shrink: 0; transition: background 0.18s; }
+  .sw::after { content: ""; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: #fff; top: 2px; left: 2px; transition: transform 0.18s cubic-bezier(.22,1,.36,1); }
+  .sw.on { background: linear-gradient(135deg, #38bdf8, #818cf8); border-color: #7dd3fc; }
+  .sw.on::after { transform: translateX(18px); }
+
+  .status-area { margin-top: 8px; flex-shrink: 0; }
+  .status-txt { font-size: 11px; color: #bae6fd; margin-bottom: 6px; min-height: 15px; }
+  .bar-track { height: 5px; border-radius: 3px; background: rgba(255,255,255,0.14); overflow: hidden; margin-bottom: 12px; }
+  .bar-fill { height: 100%; width: 0%; border-radius: 3px; background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc); transition: width 0.25s ease; }
+
+  .actions { display: flex; gap: 9px; flex-shrink: 0; }
+  .btn-primary {
+    flex: 1; height: 42px; border-radius: 14px; border: 1px solid #fff;
+    background: linear-gradient(135deg, #fff, #e0f2fe, #c7d2fe);
+    color: #080d1a; font-size: 13.5px; font-weight: 700; cursor: pointer;
+  }
+  .btn-primary:hover { opacity: 0.94; }
+  .btn-primary:disabled { opacity: 0.55; cursor: default; }
+  .btn-sec {
+    height: 42px; padding: 0 18px; border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.24); background: rgba(255,255,255,0.1);
+    color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; display: none;
+  }
+  .btn-sec:hover { background: rgba(248,113,113,0.32); border-color: rgba(252,165,165,0.65); }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="card">
+    <div class="drag-header" onmousedown="startDrag(event)">
+      <div class="top">
+        <div class="badge"><i></i><span id="sBadge">DYNAMIC ISLAND • v1.3.0</span></div>
+        <button class="close" onmousedown="event.stopPropagation()" onclick="send('close')">✕</button>
+      </div>
+      <div class="hero">
+        <div class="app-ico"><img id="appLogo" alt="Dynamic Island" /></div>
+        <div>
+          <h1>Dynamic Island</h1>
+          <div id="sSub" class="sub">Central rápida translúcida para Windows</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll-body">
+      <div class="box">
+        <div id="sLangLbl" class="lbl">Idioma</div>
+        <div class="pills">
+          <button id="lPt" class="pill active" onclick="setLang('pt-BR')">Português (BR)</button>
+          <button id="lEn" class="pill" onclick="setLang('en')">English</button>
+          <button id="lEs" class="pill" onclick="setLang('es')">Español</button>
+        </div>
+      </div>
+
+      <div class="box row">
+        <div class="opt-left">
+          <div class="opt-ico">⚡</div>
+          <div>
+            <div id="sStartLbl" class="lbl">Iniciar junto com o Windows</div>
+            <div id="sStartDesc" class="desc">Abre automaticamente ao ligar o computador</div>
+          </div>
+        </div>
+        <div id="swStart" class="sw on" onclick="toggle('startup')"></div>
+      </div>
+
+      <div class="box row">
+        <div class="opt-left">
+          <div class="opt-ico">🖥</div>
+          <div>
+            <div id="sDeskLbl" class="lbl">Atalho na Área de Trabalho</div>
+            <div id="sDeskDesc" class="desc">Cria ícone do Dynamic Island no Desktop</div>
+          </div>
+        </div>
+        <div id="swDesk" class="sw on" onclick="toggle('desktopShortcut')"></div>
+      </div>
+
+      <div class="box row">
+        <div class="opt-left">
+          <div class="opt-ico">⊞</div>
+          <div>
+            <div id="sMenuLbl" class="lbl">Adicionar ao Menu Iniciar</div>
+            <div id="sMenuDesc" class="desc">Pesquisável no menu de aplicativos do Windows</div>
+          </div>
+        </div>
+        <div id="swMenu" class="sw on" onclick="toggle('startMenuShortcut')"></div>
+      </div>
+
+      <div class="box row" style="margin-bottom:0">
+        <div class="opt-left">
+          <div class="opt-ico">▶</div>
+          <div>
+            <div id="sLaunchLbl" class="lbl">Abrir Dynamic Island ao concluir</div>
+            <div id="sPathDesc" class="desc">%LocalAppData%\Programs\DynamicIslandRust</div>
+          </div>
+        </div>
+        <div id="swLaunch" class="sw on" onclick="toggle('launchAfter')"></div>
+      </div>
+    </div>
+
+    <div class="status-area">
+      <div id="sStatus" class="status-txt">Pronto para instalar.</div>
+      <div class="bar-track"><div id="barFill" class="bar-fill"></div></div>
+      <div class="actions">
+        <button id="btnInstall" class="btn-primary" onclick="runInstall()">Instalar Dynamic Island</button>
+        <button id="btnUninstall" class="btn-sec" onclick="runUninstall()">Desinstalar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const L = {
+  "pt-BR": {
+    sub: "Central rápida translúcida para Windows",
+    lang: "Idioma",
+    start: "Iniciar junto com o Windows", startD: "Abre automaticamente ao ligar o computador",
+    desk: "Atalho na Área de Trabalho", deskD: "Cria ícone do Dynamic Island no Desktop",
+    menu: "Adicionar ao Menu Iniciar", menuD: "Pesquisável no menu de aplicativos do Windows",
+    launch: "Abrir Dynamic Island ao concluir",
+    readyNew: "Pronto para instalar.",
+    readyUpd: "Instalação existente detectada — pronto para atualizar.",
+    btnNew: "Instalar Dynamic Island",
+    btnUpd: "Atualizar Dynamic Island",
+    btnUninst: "Desinstalar",
+    installing: "Instalando Dynamic Island...",
+    uninstalling: "Removendo Dynamic Island...",
+    doneInst: "Instalação concluída com sucesso!",
+    doneUninst: "Dynamic Island desinstalado com sucesso.",
+    btnClose: "Fechar"
+  },
+  "en": {
+    sub: "Translucent quick control pill for Windows",
+    lang: "Language",
+    start: "Start with Windows", startD: "Launches automatically when your PC starts",
+    desk: "Desktop Shortcut", deskD: "Creates a Dynamic Island icon on your Desktop",
+    menu: "Add to Start Menu", menuD: "Searchable in the Windows Start Menu",
+    launch: "Launch Dynamic Island when finished",
+    readyNew: "Ready to install.",
+    readyUpd: "Existing installation detected — ready to update.",
+    btnNew: "Install Dynamic Island",
+    btnUpd: "Update Dynamic Island",
+    btnUninst: "Uninstall",
+    installing: "Installing Dynamic Island...",
+    uninstalling: "Uninstalling Dynamic Island...",
+    doneInst: "Installation completed successfully!",
+    doneUninst: "Dynamic Island was uninstalled successfully.",
+    btnClose: "Close"
+  },
+  "es": {
+    sub: "Central rápida translúcida para Windows",
+    lang: "Idioma",
+    start: "Iniciar junto con Windows", startD: "Se abre automáticamente al encender el PC",
+    desk: "Acceso directo en el Escritorio", deskD: "Crea un icono de Dynamic Island en el Escritorio",
+    menu: "Agregar al Menú Inicio", menuD: "Buscable en el menú de aplicaciones de Windows",
+    launch: "Abrir Dynamic Island al finalizar",
+    readyNew: "Listo para instalar.",
+    readyUpd: "Instalación existente detectada — listo para actualizar.",
+    btnNew: "Instalar Dynamic Island",
+    btnUpd: "Actualizar Dynamic Island",
+    btnUninst: "Desinstalar",
+    installing: "Instalando Dynamic Island...",
+    uninstalling: "Desinstalando Dynamic Island...",
+    doneInst: "¡Instalación completada con éxito!",
+    doneUninst: "Dynamic Island se desinstaló correctamente.",
+    btnClose: "Cerrar"
+  }
+};
+
+let opts = { language: "pt-BR", startup: true, desktopShortcut: true, startMenuShortcut: true, launchAfter: true };
+let installed = false;
+let busy = false;
+let finished = false;
+
+function send(action, value = null) { if (window.ipc) window.ipc.postMessage(JSON.stringify({ action, value })); }
+function startDrag(e) { if (e.button === 0) send("drag"); }
+function setLang(l) { opts.language = l; render(); }
+function toggle(k) { if (busy) return; opts[k] = !opts[k]; render(); }
+
+function runInstall() {
+  if (finished) { send("close"); return; }
+  if (busy) return;
+  busy = true;
+  const t = L[opts.language] || L["pt-BR"];
+  document.getElementById("sStatus").textContent = t.installing;
+  document.getElementById("barFill").style.width = "45%";
+  document.getElementById("btnInstall").disabled = true;
+  document.getElementById("btnUninstall").disabled = true;
+  send("install", opts);
+}
+
+function runUninstall() {
+  if (busy) return;
+  busy = true;
+  const t = L[opts.language] || L["pt-BR"];
+  document.getElementById("sStatus").textContent = t.uninstalling;
+  document.getElementById("barFill").style.width = "50%";
+  document.getElementById("btnInstall").disabled = true;
+  document.getElementById("btnUninstall").disabled = true;
+  send("uninstall");
+}
+
+function render() {
+  const t = L[opts.language] || L["pt-BR"];
+  document.getElementById("sSub").textContent = t.sub;
+  document.getElementById("sLangLbl").textContent = t.lang;
+  document.getElementById("sStartLbl").textContent = t.start;
+  document.getElementById("sStartDesc").textContent = t.startD;
+  document.getElementById("sDeskLbl").textContent = t.desk;
+  document.getElementById("sDeskDesc").textContent = t.deskD;
+  document.getElementById("sMenuLbl").textContent = t.menu;
+  document.getElementById("sMenuDesc").textContent = t.menuD;
+  document.getElementById("sLaunchLbl").textContent = t.launch;
+  document.getElementById("lPt").classList.toggle("active", opts.language === "pt-BR");
+  document.getElementById("lEn").classList.toggle("active", opts.language === "en");
+  document.getElementById("lEs").classList.toggle("active", opts.language === "es");
+  document.getElementById("swStart").classList.toggle("on", opts.startup);
+  document.getElementById("swDesk").classList.toggle("on", opts.desktopShortcut);
+  document.getElementById("swMenu").classList.toggle("on", opts.startMenuShortcut);
+  document.getElementById("swLaunch").classList.toggle("on", opts.launchAfter);
+
+  if (!busy && !finished) {
+    document.getElementById("sStatus").textContent = installed ? t.readyUpd : t.readyNew;
+    document.getElementById("btnInstall").textContent = installed ? t.btnUpd : t.btnNew;
+    document.getElementById("btnUninstall").textContent = t.btnUninst;
+    document.getElementById("btnUninstall").style.display = installed ? "inline-flex" : "none";
+  }
+}
+
+window.__initSetup = (data) => {
+  installed = !!data.installed;
+  if (data.installDir) document.getElementById("sPathDesc").textContent = data.installDir;
+  if (data.logoDataUrl) document.getElementById("appLogo").src = data.logoDataUrl;
+  render();
+};
+
+window.__setupDone = (res) => {
+  busy = false;
+  const t = L[opts.language] || L["pt-BR"];
+  document.getElementById("btnInstall").disabled = false;
+  document.getElementById("btnUninstall").disabled = false;
+  if (res.ok) {
+    finished = true;
+    document.getElementById("barFill").style.width = "100%";
+    document.getElementById("sStatus").textContent = res.kind === "uninstall" ? t.doneUninst : t.doneInst;
+    document.getElementById("btnInstall").textContent = t.btnClose;
+    document.getElementById("btnUninstall").style.display = "none";
+  } else {
+    document.getElementById("barFill").style.width = "0%";
+    document.getElementById("sStatus").textContent = res.error || "Erro";
+  }
+};
+
+send("ready");
+</script>
+</body>
+</html>

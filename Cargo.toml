@@ -1,6 +1,6 @@
 [package]
 name = "dynamic-island-rust"
-version = "1.2.0"
+version = "1.3.0"
 edition = "2021"
 description = "Liquid Glass Dynamic Island for Windows written in Rust"
 
@@ -39,6 +39,14 @@ features = [
 
 [build-dependencies]
 winresource = "0.1"
+
+[features]
+installer = []
+
+[[bin]]
+name = "DynamicIslandRust-Setup"
+path = "src/bin/setup.rs"
+required-features = ["installer"]
 
 [profile.release]
 opt-level = "s"
