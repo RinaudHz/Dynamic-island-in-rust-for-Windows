@@ -21,7 +21,7 @@ use tao::window::{Window, WindowBuilder};
 use tray_icon::menu::{Menu, MenuEvent, MenuItem};
 use tray_icon::{Icon, TrayIconBuilder};
 use windows::Win32::Foundation::HWND;
-use wry::{WebView, WebViewBuilder};
+use wry::{WebContext, WebView, WebViewBuilder};
 
 const ISLAND_HTML: &str = include_str!("../ui/island.html");
 const SETTINGS_HTML: &str = include_str!("../ui/settings.html");
@@ -91,7 +91,6 @@ fn main() {
     };
 
     let initial_settings = services::settings::load_settings();
-    let (vol, muted) = services::audio::get_volume_and_mute();
 
     let shared = Arc::new(Mutex::new(SharedState {
         settings: initial_settings,
@@ -100,8 +99,8 @@ fn main() {
         transfer: TransferSnapshot::default(),
         desktop_mode: false,
         startup: services::settings::is_startup_enabled(),
-        volume: vol,
-        muted,
+        volume: 50,
+        muted: false,
         click_through_locked: false,
         pill_rect: (224.0, 34.0, 6.0),
     }));
@@ -126,8 +125,16 @@ fn main() {
     let island_hwnd = HWND(island_window.hwnd() as *mut _);
     services::overlay::configure_overlay_window(island_hwnd);
 
+    let wv_data_dir = std::path::PathBuf::from(
+        std::env::var("LOCALAPPDATA").unwrap_or_else(|_| ".".to_string()),
+    )
+    .join("DynamicIslandRust")
+    .join("WebView2");
+    let _ = std::fs::create_dir_all(&wv_data_dir);
+    let mut web_context = WebContext::new(Some(wv_data_dir));
+
     let ipc_proxy = proxy.clone();
-    let island_webview = WebViewBuilder::new()
+    let island_webview = WebViewBuilder::with_web_context(&mut web_context)
         .with_transparent(true)
         .with_html(ISLAND_HTML)
         .with_ipc_handler(move |req| {
@@ -378,15 +385,19 @@ fn main() {
                     thread::spawn(move || services::media::media_command(&cmd));
                 }
                 UserEvent::SetVolume(vol) => {
-                    services::audio::set_volume_percent(vol);
                     shared.lock().unwrap().volume = vol.round() as i32;
+                    thread::spawn(move || services::audio::set_volume_percent(vol));
                 }
                 UserEvent::ToggleMute => {
-                    let (v, m) = services::audio::toggle_mute();
-                    let mut st = shared.lock().unwrap();
-                    st.volume = v;
-                    st.muted = m;
-                    let _ = proxy.send_event(UserEvent::PushState);
+                    let s = shared.clone();
+                    let p = proxy.clone();
+                    thread::spawn(move || {
+                        let (v, m) = services::audio::toggle_mute();
+                        let mut st = s.lock().unwrap();
+                        st.volume = v;
+                        st.muted = m;
+                        let _ = p.send_event(UserEvent::PushState);
+                    });
                 }
                 UserEvent::ToggleStartup => {
                     let next = !services::settings::is_startup_enabled();
@@ -450,7 +461,7 @@ fn main() {
                         .build(event_loop_window_target)
                     {
                         let s_proxy = proxy.clone();
-                        if let Ok(wv) = WebViewBuilder::new()
+                        if let Ok(wv) = WebViewBuilder::with_web_context(&mut web_context)
                             .with_transparent(true)
                             .with_html(SETTINGS_HTML)
                             .with_ipc_handler(move |req| {
