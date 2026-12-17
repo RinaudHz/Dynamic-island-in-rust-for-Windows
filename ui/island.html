@@ -81,22 +81,22 @@
   .clock-mini { display: none; font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.88); white-space: nowrap; }
 
   /* Equalizer */
-  .eq { display: flex; align-items: flex-end; gap: 2px; height: 14px; flex-shrink: 0; }
+  .eq { display: flex; align-items: center; gap: 2px; height: 14px; flex-shrink: 0; }
   .eq span { width: 2.5px; border-radius: 1.5px; background: var(--eq1); transition: height 0.14s ease, background 0.35s ease; }
   .eq span:nth-child(2) { background: var(--eq2); }
   .eq span:nth-child(3) { background: var(--eq3); }
   .eq span:nth-child(4) { background: var(--eq4); }
 
   /* Desktop Compact View */
-  #deskView { display: flex; align-items: center; padding: 0 11px; gap: 10px; }
-  .art-desk { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.16); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #bae6fd; overflow: hidden; }
-  .desk-meta { flex: 1; min-width: 0; }
-  #deskTitle { font-size: 12.5px; font-weight: 600; }
-  #deskSub { font-size: 10.5px; color: rgba(255,255,255,0.78); }
+  #deskView { display: flex; align-items: center; padding: 0 12px; gap: 10px; }
+  .art-desk { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.16); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #bae6fd; overflow: hidden; }
+  .desk-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 1.5px; }
+  #deskTitle { font-size: 12.5px; font-weight: 600; line-height: 1.2; }
+  #deskSub { font-size: 10.5px; color: rgba(255,255,255,0.78); line-height: 1.2; }
   #deskLyric {
     position: relative; height: 15px; line-height: 15px;
     font-size: 10.5px; color: var(--accent); font-weight: 500;
-    margin-top: 2px; display: none; overflow: hidden;
+    display: none; overflow: hidden;
   }
   #deskTransferBadge { display: none; padding: 2px 7px; border-radius: 9px; background: rgba(56,189,248,0.2); border: 1px solid rgba(125,211,252,0.45); font-size: 11px; font-weight: 700; color: var(--accent); white-space: nowrap; }
   #deskClock { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.92); }
@@ -427,15 +427,16 @@ function computeTargets() {
     const compact = trStyle === "CompactBar";
     return { w: compact ? 332 : 408, h: compact ? 46 : 64, y: desk ? 14 : 8, r: compact ? 23 : 26, view: "transferView" };
   }
+  const showInlineLyrics = state.lyricsEnabled && state.media.hasMedia;
   if (desk) {
     return {
-      w: (state.lyricsEnabled ? 430 : 356) + (hasWeather ? 52 : 0) + (trInline ? 105 : 0),
-      h: state.lyricsEnabled ? 66 : 52, y: 14, r: state.lyricsEnabled ? 30 : 26, view: "deskView"
+      w: (showInlineLyrics ? 430 : 356) + (hasWeather ? 52 : 0) + (trInline ? 105 : 0),
+      h: showInlineLyrics ? 66 : 52, y: 14, r: showInlineLyrics ? 30 : 26, view: "deskView"
     };
   }
   return {
-    w: (state.lyricsEnabled ? 368 : 224) + (state.settings.showClockInAppMode ? 44 : 0) + (hasWeather ? 50 : 0) + (trInline ? 105 : 0),
-    h: state.lyricsEnabled ? 36 : 34, y: 6, r: state.lyricsEnabled ? 18 : 17, view: "appView"
+    w: (showInlineLyrics ? 368 : 224) + (state.settings.showClockInAppMode ? 44 : 0) + (hasWeather ? 50 : 0) + (trInline ? 105 : 0),
+    h: showInlineLyrics ? 36 : 34, y: 6, r: showInlineLyrics ? 18 : 17, view: "appView"
   };
 }
 
@@ -485,8 +486,9 @@ function toggleLyrics() {
   state.lyricsEnabled = !state.lyricsEnabled;
   document.getElementById("btnLyrics").classList.toggle("active-blue", state.lyricsEnabled);
   document.getElementById("lyricsBox").style.display = state.lyricsEnabled ? "block" : "none";
-  document.getElementById("appInlineLyric").style.display = state.lyricsEnabled ? "block" : "none";
-  document.getElementById("deskLyric").style.display = state.lyricsEnabled ? "block" : "none";
+  const showInline = state.lyricsEnabled && state.media.hasMedia;
+  document.getElementById("appInlineLyric").style.display = showInline ? "block" : "none";
+  document.getElementById("deskLyric").style.display = showInline ? "block" : "none";
   if (state.lyricsEnabled && state.media.hasMedia) {
     state.lyricsLoading = true;
     lastLyricIdx = -999;
@@ -737,6 +739,10 @@ function renderStaticTexts() {
     document.getElementById("expSource").textContent = desk ? T("desk") : T("app");
     document.getElementById("statusDot").style.background = "#38bdf8";
   }
+
+  const showInline = state.lyricsEnabled && m.hasMedia;
+  document.getElementById("appInlineLyric").style.display = showInline ? "block" : "none";
+  document.getElementById("deskLyric").style.display = showInline ? "block" : "none";
 
   for (const [id, fb] of [["appArt","♪"], ["deskArt","♪"], ["expArt","♫"]]) {
     const el = document.getElementById(id);
