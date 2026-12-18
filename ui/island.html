@@ -61,11 +61,12 @@
   .view.active { opacity: 1; pointer-events: auto; transform: scale(1); }
 
   /* Compact App View */
-  #appView { display: flex; align-items: center; padding: 0 11px 0 8px; gap: 8px; }
+  #appView { display: flex; align-items: center; padding: 0 12px 0 8px; gap: 8px; }
   .art-round { width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,0.16); object-fit: cover; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #bae6fd; overflow: hidden; }
   .art-round img, .art-desk img, .art-exp img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .ellipsis { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #appTitle { font-size: 11.5px; font-weight: 600; max-width: 130px; }
+  #appTitle { font-size: 11.5px; font-weight: 600; max-width: 148px; flex-shrink: 1; min-width: 0; }
+  .app-right { display: flex; align-items: center; gap: 7px; margin-left: auto; flex-shrink: 0; }
   #appInlineLyric {
     position: relative; height: 16px; line-height: 16px;
     font-size: 11px; color: var(--accent); font-weight: 500;
@@ -233,10 +234,12 @@
         <div id="appLyricOut" class="inline-lyric-line" style="opacity:0"></div>
         <div id="appLyricIn" class="inline-lyric-line"></div>
       </div>
-      <div class="eq" id="appEq"><span></span><span></span><span></span></div>
-      <div id="appInlineTransfer"></div>
-      <div id="appWeather" class="weather-chip"><span id="appWG">☀</span><span id="appWT">24°</span></div>
-      <div id="appClock" class="clock-mini">00:00</div>
+      <div id="appRight" class="app-right">
+        <div class="eq" id="appEq"><span></span><span></span><span></span></div>
+        <div id="appInlineTransfer"></div>
+        <div id="appWeather" class="weather-chip"><span id="appWG">☀</span><span id="appWT">24°</span></div>
+        <div id="appClock" class="clock-mini">00:00</div>
+      </div>
     </div>
 
     <!-- Compact Desktop View -->
@@ -430,12 +433,20 @@ function computeTargets() {
   const showInlineLyrics = state.lyricsEnabled && state.media.hasMedia;
   if (desk) {
     return {
-      w: (showInlineLyrics ? 430 : 356) + (hasWeather ? 52 : 0) + (trInline ? 105 : 0),
+      w: Math.min(560, (showInlineLyrics ? 430 : 356) + (hasWeather ? 52 : 0) + (trInline ? 92 : 0)),
       h: showInlineLyrics ? 66 : 52, y: 14, r: showInlineLyrics ? 30 : 26, view: "deskView"
     };
   }
+  const titleEl = document.getElementById("appTitle");
+  const rightEl = document.getElementById("appRight");
+  const measuredTitle = titleEl ? Math.min(showInlineLyrics ? 124 : 148, Math.max(60, titleEl.scrollWidth)) : 110;
+  const measuredRight = (rightEl && rightEl.offsetWidth > 0)
+    ? rightEl.offsetWidth
+    : (16 + (trInline ? 76 : 0) + (hasWeather ? 44 : 0) + (state.settings.showClockInAppMode ? 36 : 0));
+  const lyricLane = showInlineLyrics ? 168 : 0;
+  const appW = Math.min(560, Math.max(176, Math.round(20 + 22 + 8 + measuredTitle + (showInlineLyrics ? 16 : 12) + lyricLane + measuredRight)));
   return {
-    w: (showInlineLyrics ? 368 : 224) + (state.settings.showClockInAppMode ? 44 : 0) + (hasWeather ? 50 : 0) + (trInline ? 105 : 0),
+    w: appW,
     h: showInlineLyrics ? 36 : 34, y: 6, r: showInlineLyrics ? 18 : 17, view: "appView"
   };
 }
