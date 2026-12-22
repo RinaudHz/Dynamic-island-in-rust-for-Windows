@@ -41,6 +41,7 @@ enum UserEvent {
     ToggleClickThrough,
     EnableClickThrough,
     SetIgnoreCursor(bool),
+    MaintainOverlay,
     ExitApp,
     UpdatePillRect(f64, f64, f64),
     MediaCmd(String),
@@ -70,7 +71,9 @@ struct SharedState {
     volume: i32,
     muted: bool,
     click_through_locked: bool,
-    pill_rect: (f64, f64, f64), // (w, h, top_y)
+    pill_rect: (f64, f64, f64), // logical (w, h, top_y)
+    win_origin: (i32, i32),     // live physical (x, y) on primary monitor
+    dpi_scale: f64,
 }
 
 fn load_tray_icon() -> Icon {
@@ -105,13 +108,15 @@ fn main() {
         muted: false,
         click_through_locked: false,
         pill_rect: (224.0, 34.0, 6.0),
+        win_origin: (0, 0),
+        dpi_scale: 1.0,
     }));
 
     let event_loop = EventLoopBuilder::<UserEvent>::with_user_event().build();
     let proxy = event_loop.create_proxy();
 
-    let screen_w = services::overlay::primary_screen_width() as f64;
-    let win_x = ((screen_w - WIN_W) / 2.0).round();
+    let (mon_x, mon_y, mon_w, _) = services::overlay::primary_monitor_rect();
+    let win_x = mon_x as f64 + ((mon_w as f64 - WIN_W) / 2.0).round();
 
     let island_window = WindowBuilder::new()
         .with_title("Dynamic island")
@@ -123,12 +128,18 @@ fn main() {
         .with_always_on_top(true)
         .with_resizable(false)
         .with_inner_size(LogicalSize::new(WIN_W, WIN_H))
-        .with_position(LogicalPosition::new(win_x, 0.0))
+        .with_position(LogicalPosition::new(win_x, mon_y as f64))
         .build(&event_loop)
         .expect("Failed to create Dynamic Island window");
 
     let island_hwnd = HWND(island_window.hwnd() as *mut _);
     services::overlay::configure_overlay_window(island_hwnd);
+    {
+        let (ox, oy, sc) = services::overlay::maintain_overlay(island_hwnd, WIN_W, WIN_H);
+        let mut st = shared.lock().unwrap();
+        st.win_origin = (ox, oy);
+        st.dpi_scale = sc;
+    }
 
     let wv_data_dir = std::path::PathBuf::from(
         std::env::var("LOCALAPPDATA").unwrap_or_else(|_| ".".to_string()),
@@ -297,8 +308,8 @@ fn main() {
                 }
             }
 
-            if tick % 3 == 0 {
-                services::overlay::ensure_topmost(hwnd);
+            if tick % 2 == 0 {
+                let _ = bg_proxy.send_event(UserEvent::MaintainOverlay);
             }
             tick = tick.wrapping_add(1);
             let _ = bg_proxy.send_event(UserEvent::PushState);
@@ -312,19 +323,19 @@ fn main() {
     thread::spawn(move || {
         let mut last_ignore = false;
         loop {
-            let (locked, (pw, ph, py)) = {
+            let (locked, (pw, ph, py), (ox, oy), scale) = {
                 let st = hit_shared.lock().unwrap();
-                (st.click_through_locked, st.pill_rect)
+                (st.click_through_locked, st.pill_rect, st.win_origin, st.dpi_scale)
             };
 
             let should_ignore = if locked {
                 true
             } else {
                 let (cx, cy) = services::overlay::get_cursor_pos();
-                let left = win_x + (WIN_W - pw) / 2.0 - 6.0;
-                let right = left + pw + 12.0;
-                let top = py - 4.0;
-                let bottom = py + ph + 8.0;
+                let left = ox as f64 + ((WIN_W - pw) * scale) / 2.0 - 6.0 * scale;
+                let right = left + pw * scale + 12.0 * scale;
+                let top = oy as f64 + py * scale - 4.0 * scale;
+                let bottom = oy as f64 + (py + ph) * scale + 8.0 * scale;
                 let inside = (cx as f64) >= left
                     && (cx as f64) <= right
                     && (cy as f64) >= top
@@ -357,6 +368,22 @@ fn main() {
                 } else {
                     *control_flow = ControlFlow::Exit;
                 }
+            }
+            Event::WindowEvent {
+                window_id,
+                event: WindowEvent::Moved(_) | WindowEvent::ScaleFactorChanged { .. },
+                ..
+            } if window_id == island_window.id() => {
+                let (ox, oy, sc) = services::overlay::maintain_overlay(island_hwnd, WIN_W, WIN_H);
+                let mut st = shared.lock().unwrap();
+                st.win_origin = (ox, oy);
+                st.dpi_scale = sc;
+            }
+            Event::Resumed => {
+                let (ox, oy, sc) = services::overlay::maintain_overlay(island_hwnd, WIN_W, WIN_H);
+                let mut st = shared.lock().unwrap();
+                st.win_origin = (ox, oy);
+                st.dpi_scale = sc;
             }
             Event::UserEvent(ev) => match ev {
                 UserEvent::PushState => {
@@ -445,6 +472,13 @@ fn main() {
                 UserEvent::SetIgnoreCursor(ignore) => {
                     let _ = island_window.set_ignore_cursor_events(ignore);
                     services::overlay::set_click_through(island_hwnd, ignore);
+                }
+                UserEvent::MaintainOverlay => {
+                    let (ox, oy, sc) =
+                        services::overlay::maintain_overlay(island_hwnd, WIN_W, WIN_H);
+                    let mut st = shared.lock().unwrap();
+                    st.win_origin = (ox, oy);
+                    st.dpi_scale = sc;
                 }
                 UserEvent::EnableClickThrough => {
                     shared.lock().unwrap().click_through_locked = true;

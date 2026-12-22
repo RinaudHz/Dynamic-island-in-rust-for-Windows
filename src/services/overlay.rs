@@ -1,13 +1,18 @@
 use windows::core::PCWSTR;
-use windows::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS, HANDLE, HWND, POINT};
+use windows::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS, HANDLE, HWND, POINT, RECT};
+use windows::Win32::Graphics::Gdi::{
+    GetMonitorInfoW, MonitorFromPoint, MONITORINFO, MONITOR_DEFAULTTOPRIMARY,
+};
 use windows::Win32::System::Threading::{CreateMutexW, GetCurrentProcessId};
+use windows::Win32::UI::HiDpi::GetDpiForWindow;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, VK_D, VK_LWIN,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     GetClassNameW, GetCursorPos, GetForegroundWindow, GetSystemMetrics, GetWindowLongW,
-    GetWindowThreadProcessId, IsIconic, SetWindowLongW, SetWindowPos, GWL_EXSTYLE, HWND_TOPMOST,
-    SM_CXSCREEN, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW,
+    GetWindowRect, GetWindowThreadProcessId, IsIconic, IsWindowVisible, SetWindowLongW,
+    SetWindowPos, ShowWindow, GWL_EXSTYLE, HWND_TOPMOST, SM_CXSCREEN, SM_CYSCREEN,
+    SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SW_SHOWNOACTIVATE,
     WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_EX_TRANSPARENT,
 };
 
@@ -24,8 +29,38 @@ pub fn acquire_single_instance() -> Option<HANDLE> {
     }
 }
 
-pub fn primary_screen_width() -> i32 {
-    unsafe { GetSystemMetrics(SM_CXSCREEN) }
+pub fn primary_monitor_rect() -> (i32, i32, i32, i32) {
+    unsafe {
+        let hmon = MonitorFromPoint(POINT { x: 0, y: 0 }, MONITOR_DEFAULTTOPRIMARY);
+        if !hmon.is_invalid() {
+            let mut info = MONITORINFO {
+                cbSize: std::mem::size_of::<MONITORINFO>() as u32,
+                ..Default::default()
+            };
+            if GetMonitorInfoW(hmon, &mut info).as_bool() {
+                let r = info.rcMonitor;
+                let w = r.right - r.left;
+                let h = r.bottom - r.top;
+                if w > 0 && h > 0 {
+                    return (r.left, r.top, w, h);
+                }
+            }
+        }
+        let w = GetSystemMetrics(SM_CXSCREEN).max(800);
+        let h = GetSystemMetrics(SM_CYSCREEN).max(600);
+        (0, 0, w, h)
+    }
+}
+
+pub fn window_dpi_scale(hwnd: HWND) -> f64 {
+    unsafe {
+        let dpi = GetDpiForWindow(hwnd);
+        if dpi >= 96 {
+            (dpi as f64) / 96.0
+        } else {
+            1.0
+        }
+    }
 }
 
 pub fn configure_overlay_window(hwnd: HWND) {
@@ -33,12 +68,7 @@ pub fn configure_overlay_window(hwnd: HWND) {
         let mut ex = GetWindowLongW(hwnd, GWL_EXSTYLE);
         ex |= (WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE).0 as i32;
         SetWindowLongW(hwnd, GWL_EXSTYLE, ex);
-        ensure_topmost(hwnd);
-    }
-}
-
-pub fn ensure_topmost(hwnd: HWND) {
-    unsafe {
+        let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
         let _ = SetWindowPos(
             hwnd,
             HWND_TOPMOST,
@@ -46,8 +76,71 @@ pub fn ensure_topmost(hwnd: HWND) {
             0,
             0,
             0,
-            SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW,
+            SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW | SWP_FRAMECHANGED,
         );
+    }
+}
+
+/// Must be called on the main UI thread.
+/// Re-anchors the overlay to the top-center of the primary monitor (recovering from sleep,
+/// hibernation, monitor disconnect/reconnect, or DPI/resolution change) and re-asserts TOPMOST
+/// + visibility if Windows or a fullscreen/UWP app hid, minimized, or pushed it behind.
+pub fn maintain_overlay(hwnd: HWND, logical_w: f64, logical_h: f64) -> (i32, i32, f64) {
+    unsafe {
+        let (mon_x, mon_y, mon_w, _mon_h) = primary_monitor_rect();
+        let scale = window_dpi_scale(hwnd);
+        let phys_w = (logical_w * scale).round() as i32;
+        let phys_h = (logical_h * scale).round() as i32;
+        let target_x = mon_x + ((mon_w - phys_w) / 2);
+        let target_y = mon_y;
+
+        let mut ex = GetWindowLongW(hwnd, GWL_EXSTYLE);
+        let required = (WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE).0 as i32;
+        if (ex & required) != required {
+            ex |= required;
+            SetWindowLongW(hwnd, GWL_EXSTYLE, ex);
+        }
+
+        let hidden_or_min = !IsWindowVisible(hwnd).as_bool() || IsIconic(hwnd).as_bool();
+        if hidden_or_min {
+            let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+        }
+
+        let mut rect = RECT::default();
+        let drifted = if GetWindowRect(hwnd, &mut rect).is_ok() {
+            let cur_w = rect.right - rect.left;
+            let cur_h = rect.bottom - rect.top;
+            (rect.left - target_x).abs() > 2
+                || (rect.top - target_y).abs() > 2
+                || (cur_w - phys_w).abs() > 2
+                || (cur_h - phys_h).abs() > 2
+        } else {
+            true
+        };
+
+        if drifted || hidden_or_min {
+            let _ = SetWindowPos(
+                hwnd,
+                HWND_TOPMOST,
+                target_x,
+                target_y,
+                phys_w,
+                phys_h,
+                SWP_NOACTIVATE | SWP_SHOWWINDOW,
+            );
+        } else {
+            let _ = SetWindowPos(
+                hwnd,
+                HWND_TOPMOST,
+                0,
+                0,
+                0,
+                0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW,
+            );
+        }
+
+        (target_x, target_y, scale)
     }
 }
 
