@@ -26,6 +26,12 @@ pub struct AppSettings {
     pub transfer_duration_sec: i32,
     #[serde(default = "default_notification_duration")]
     pub notification_duration_sec: i32,
+    #[serde(default = "default_true")]
+    pub show_low_battery_warning: bool,
+    #[serde(default = "default_battery_mode")]
+    pub battery_display_mode: String, // "LowOnly" | "Always"
+    #[serde(default)]
+    pub hidden_battery_devices: Vec<String>,
 }
 
 fn default_theme() -> String {
@@ -48,6 +54,14 @@ fn default_notification_duration() -> i32 {
     4
 }
 
+fn default_true() -> bool {
+    true
+}
+
+fn default_battery_mode() -> String {
+    "LowOnly".to_string()
+}
+
 impl Default for AppSettings {
     fn default() -> Self {
         Self {
@@ -62,6 +76,9 @@ impl Default for AppSettings {
             transfer_interval_sec: default_transfer_interval(),
             transfer_duration_sec: default_transfer_duration(),
             notification_duration_sec: default_notification_duration(),
+            show_low_battery_warning: true,
+            battery_display_mode: default_battery_mode(),
+            hidden_battery_devices: Vec::new(),
         }
     }
 }
@@ -87,6 +104,9 @@ impl AppSettings {
         self.transfer_interval_sec = self.transfer_interval_sec.clamp(10, 180);
         self.transfer_duration_sec = self.transfer_duration_sec.clamp(3, 30);
         self.notification_duration_sec = self.notification_duration_sec.clamp(2, 15);
+        if !matches!(self.battery_display_mode.as_str(), "LowOnly" | "Always") {
+            self.battery_display_mode = default_battery_mode();
+        }
     }
 }
 

@@ -76,6 +76,28 @@
   .mini-lbl { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.82); }
   .slider-pair { margin-top: 9px; display: flex; flex-direction: column; gap: 7px; }
   .slider-item input[type=range] { margin: 5px 0 2px; }
+  .dev-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .dev-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 10px; border-radius: 10px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+    cursor: pointer; transition: background 0.14s ease, border-color 0.14s ease;
+  }
+  .dev-item:hover { background: rgba(255,255,255,0.12); }
+  .dev-item.on { background: rgba(56,189,248,0.16); border-color: rgba(125,211,252,0.52); }
+  .dev-left { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 11.5px; font-weight: 600; }
+  .dev-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dev-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .dev-pct { font-size: 11px; font-weight: 700; color: #86efac; }
+  .dev-pct.mid { color: #fde68a; }
+  .dev-pct.low { color: #fca5a5; }
+  .dev-chk {
+    width: 18px; height: 18px; border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.34); background: rgba(255,255,255,0.08);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 11px; color: transparent;
+  }
+  .dev-item.on .dev-chk { background: linear-gradient(135deg,#38bdf8,#818cf8); border-color: #bae6fd; color: #fff; }
+  .dev-empty { font-size: 10.5px; color: rgba(255,255,255,0.5); margin-top: 6px; }
   .pill { height: 31px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.09); color: rgba(255,255,255,0.88); font-size: 11.5px; font-weight: 600; cursor: pointer; }
   .pill.active { background: rgba(56,189,248,0.42); border-color: rgba(186,230,253,0.85); color: #fff; }
 
@@ -215,6 +237,22 @@
                 <input id="sTrDur" type="range" min="3" max="20" step="1" value="5" oninput="setTrDuration(Number(this.value))" />
               </div>
             </div>
+          </div>
+        </div>
+
+        <!-- Wireless Peripheral Battery -->
+        <div class="box">
+          <div class="row">
+            <div><div id="sBattLbl" class="lbl">Bateria de periféricos sem fio</div><div id="sBattDesc" class="desc">Mostra ícone do periférico e nível de bateria na pílula</div></div>
+            <div id="swBatt" class="sw" onclick="toggle('showLowBatteryWarning')"></div>
+          </div>
+          <div class="pills-2" id="battPills">
+            <button id="bmLow" class="pill" onclick="setBattMode('LowOnly')">Abaixo de 20%</button>
+            <button id="bmAlways" class="pill" onclick="setBattMode('Always')">100% do tempo</button>
+          </div>
+          <div id="battDevicesWrap" class="sub-divider">
+            <div id="sBattDetLbl" class="mini-lbl">Dispositivos detectados (clique para exibir/ocultar)</div>
+            <div id="battDevList" class="dev-list"></div>
           </div>
         </div>
 
@@ -383,6 +421,9 @@ const L = {
     norm:"Padrão", comp:"Barra menor", pill:"Na pílula",
     trMode:"Frequência de exibição", trAlways:"Sempre", trPeriodic:"Em intervalos",
     trInt:"Mostrar aviso a cada", trDur:"Tempo visível até voltar à pílula",
+    batt:"Bateria de periféricos sem fio", battD:"Mostra ícone do periférico e nível de bateria na pílula",
+    battLow:"Abaixo de 20%", battAlways:"100% do tempo",
+    battDet:"Dispositivos detectados (clique para exibir/ocultar)", battNone:"Nenhum dispositivo sem fio detectado no momento.",
     start:"Iniciar junto com o Windows", startD:"Abre automaticamente ao ligar o PC", done:"Concluído"
   },
   "en": {
@@ -401,6 +442,9 @@ const L = {
     norm:"Standard", comp:"Smaller bar", pill:"In pill",
     trMode:"Display frequency", trAlways:"Always", trPeriodic:"At intervals",
     trInt:"Pop up progress every", trDur:"Stay visible before returning",
+    batt:"Wireless peripheral battery", battD:"Shows peripheral icon and battery level in the pill",
+    battLow:"Below 20%", battAlways:"100% of the time",
+    battDet:"Detected devices (click to show/hide in pill)", battNone:"No wireless devices detected right now.",
     start:"Start with Windows", startD:"Launches automatically when your PC starts", done:"Done"
   },
   "es": {
@@ -419,13 +463,27 @@ const L = {
     norm:"Estándar", comp:"Barra menor", pill:"En píldora",
     trMode:"Frecuencia de visualización", trAlways:"Siempre", trPeriodic:"En intervalos",
     trInt:"Mostrar progreso cada", trDur:"Tiempo visible antes de volver",
+    batt:"Batería de periféricos inalámbricos", battD:"Muestra icono del periférico y nivel de batería en la píldora",
+    battLow:"Menos de 20%", battAlways:"100% del tiempo",
+    battDet:"Dispositivos detectados (clic para mostrar/ocultar)", battNone:"Ningún dispositivo inalámbrico detectado.",
     start:"Iniciar junto con Windows", startD:"Se abre automáticamente al encender el PC", done:"Listo"
   }
 };
 
-let cur = { glassOpacityPercent: 32, language: "pt-BR", theme: "liquid-glass", showClockInAppMode: false, showWeatherNextToClock: false, showTransferProgress: true, transferDisplayStyle: "Normal", transferDisplayMode: "Always", transferIntervalSec: 20, transferDurationSec: 5, notificationDurationSec: 4 };
+let cur = { glassOpacityPercent: 32, language: "pt-BR", theme: "liquid-glass", showClockInAppMode: false, showWeatherNextToClock: false, showTransferProgress: true, transferDisplayStyle: "Normal", transferDisplayMode: "Always", transferIntervalSec: 20, transferDurationSec: 5, notificationDurationSec: 4, showLowBatteryWarning: true, batteryDisplayMode: "LowOnly", hiddenBatteryDevices: [] };
 let startup = false;
+let detectedBattDevices = [];
 let activeTab = "general";
+
+const KIND_EMOJI = { mouse: "🖱", headset: "🎧", keyboard: "⌨", gamepad: "🎮", phone: "📱", generic: "🔋" };
+
+function toggleBattDevice(id) {
+  if (!Array.isArray(cur.hiddenBatteryDevices)) cur.hiddenBatteryDevices = [];
+  const idx = cur.hiddenBatteryDevices.indexOf(id);
+  if (idx >= 0) cur.hiddenBatteryDevices.splice(idx, 1);
+  else cur.hiddenBatteryDevices.push(id);
+  push();
+}
 
 function send(action, value = null) { if (window.ipc) window.ipc.postMessage(JSON.stringify({ action, value })); }
 function startDrag(e) { if (e.button === 0) send("dragSettings"); }
@@ -438,6 +496,7 @@ function setTrMode(m) { cur.transferDisplayMode = m; push(); }
 function setTrInterval(v) { cur.transferIntervalSec = v; push(); }
 function setTrDuration(v) { cur.transferDurationSec = v; push(); }
 function setNotifDuration(v) { cur.notificationDurationSec = v; push(); }
+function setBattMode(m) { cur.batteryDisplayMode = m; push(); }
 function toggle(k) { cur[k] = !cur[k]; push(); }
 
 function switchTab(tab) {
@@ -509,6 +568,11 @@ function render() {
   document.getElementById("tmPeriodic").textContent = t.trPeriodic;
   document.getElementById("sTrIntLbl").textContent = t.trInt;
   document.getElementById("sTrDurLbl").textContent = t.trDur;
+  document.getElementById("sBattLbl").textContent = t.batt;
+  document.getElementById("sBattDesc").textContent = t.battD;
+  document.getElementById("bmLow").textContent = t.battLow;
+  document.getElementById("bmAlways").textContent = t.battAlways;
+  document.getElementById("sBattDetLbl").textContent = t.battDet;
   document.getElementById("sStartLbl").textContent = t.start;
   document.getElementById("sStartDesc").textContent = t.startD;
   document.getElementById("sDone").textContent = t.done;
@@ -521,6 +585,30 @@ function render() {
   document.getElementById("swClock").classList.toggle("on", cur.showClockInAppMode);
   document.getElementById("swWeather").classList.toggle("on", cur.showWeatherNextToClock);
   document.getElementById("swTr").classList.toggle("on", cur.showTransferProgress);
+  const battOn = cur.showLowBatteryWarning !== false;
+  document.getElementById("swBatt").classList.toggle("on", battOn);
+  const battMode = cur.batteryDisplayMode || "LowOnly";
+  document.getElementById("bmLow").classList.toggle("active", battMode === "LowOnly");
+  document.getElementById("bmAlways").classList.toggle("active", battMode === "Always");
+  document.getElementById("battPills").style.opacity = battOn ? "1" : "0.4";
+  document.getElementById("battDevicesWrap").style.opacity = battOn ? "1" : "0.45";
+
+  const hidden = Array.isArray(cur.hiddenBatteryDevices) ? cur.hiddenBatteryDevices : [];
+  const devListEl = document.getElementById("battDevList");
+  if (!detectedBattDevices || detectedBattDevices.length === 0) {
+    devListEl.innerHTML = `<div class="dev-empty">${t.battNone}</div>`;
+  } else {
+    devListEl.innerHTML = detectedBattDevices.map(d => {
+      const enabled = !hidden.includes(d.id);
+      const ico = KIND_EMOJI[d.deviceKind] || "🔋";
+      const pctCls = d.percent <= 20 ? "dev-pct low" : (d.percent <= 50 ? "dev-pct mid" : "dev-pct");
+      const safeId = d.id.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+      return `<div class="dev-item ${enabled ? "on" : ""}" onclick="toggleBattDevice('${safeId}')">
+        <div class="dev-left"><span>${ico}</span><span class="dev-name">${d.deviceName}</span></div>
+        <div class="dev-right"><span class="${pctCls}">${d.percent}%</span><span class="dev-chk">✓</span></div>
+      </div>`;
+    }).join("");
+  }
   document.getElementById("swStart").classList.toggle("on", startup);
   document.getElementById("stNorm").classList.toggle("active", cur.transferDisplayStyle === "Normal");
   document.getElementById("stComp").classList.toggle("active", cur.transferDisplayStyle === "CompactBar");
@@ -551,7 +639,12 @@ function render() {
 }
 
 buildThemeGrids();
-window.__initSettings = (data) => { cur = data.settings; startup = data.startup; render(); };
+window.__initSettings = (data) => {
+  cur = data.settings;
+  startup = data.startup;
+  if (Array.isArray(data.batteryDevices)) detectedBattDevices = data.batteryDevices;
+  render();
+};
 send("settingsReady");
 </script>
 </body>

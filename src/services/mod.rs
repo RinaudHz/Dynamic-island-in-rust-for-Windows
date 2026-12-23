@@ -1,4 +1,5 @@
 pub mod audio;
+pub mod battery;
 pub mod lyrics;
 pub mod media;
 pub mod notifications;

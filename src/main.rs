@@ -4,6 +4,7 @@ mod services;
 
 use serde::Deserialize;
 use serde_json::json;
+use services::battery::LowBatterySnapshot;
 use services::lyrics::LyricsResult;
 use services::media::MediaSnapshot;
 use services::notifications::{AppNotification, NotificationMonitor};
@@ -28,7 +29,7 @@ const ISLAND_HTML: &str = include_str!("../ui/island.html");
 const SETTINGS_HTML: &str = include_str!("../ui/settings.html");
 const APP_ICON_PNG: &[u8] = include_bytes!("../assets/app.png");
 
-const WIN_W: f64 = 580.0;
+const WIN_W: f64 = 660.0;
 const WIN_H: f64 = 320.0;
 
 #[derive(Debug)]
@@ -70,6 +71,7 @@ struct SharedState {
     media: MediaSnapshot,
     weather: WeatherSnapshot,
     transfer: TransferSnapshot,
+    battery: LowBatterySnapshot,
     desktop_mode: bool,
     startup: bool,
     volume: i32,
@@ -106,6 +108,7 @@ fn main() {
         media: MediaSnapshot::default(),
         weather: WeatherSnapshot::default(),
         transfer: TransferSnapshot::default(),
+        battery: LowBatterySnapshot::default(),
         desktop_mode: false,
         startup: services::settings::is_startup_enabled(),
         volume: 50,
@@ -280,17 +283,22 @@ fn main() {
         let mut notif_monitor = NotificationMonitor::new();
         let mut last_weather_fetch = Instant::now() - Duration::from_secs(9999);
         let mut last_transfer_poll = Instant::now() - Duration::from_secs(10);
+        let mut last_battery_poll = Instant::now() - Duration::from_secs(60);
+        let mut last_battery_always = false;
         let mut tick = 0u64;
 
         loop {
             let media = services::media::read_media_snapshot(&mut last_thumb_key, &mut last_thumb_url);
             let (vol, muted) = services::audio::get_volume_and_mute();
 
-            let (want_weather, want_transfer, prev_desk) = {
+            let (want_weather, want_transfer, want_battery, battery_always, hidden_batt, prev_desk) = {
                 let st = bg_shared.lock().unwrap();
                 (
                     st.settings.show_weather_next_to_clock,
                     st.settings.show_transfer_progress,
+                    st.settings.show_low_battery_warning,
+                    st.settings.battery_display_mode == "Always",
+                    st.settings.hidden_battery_devices.clone(),
                     st.desktop_mode,
                 )
             };
@@ -306,6 +314,16 @@ fn main() {
                 let tr = services::transfers::scan_active_transfer();
                 let mut st = bg_shared.lock().unwrap();
                 st.transfer = tr;
+            }
+
+            if last_battery_poll.elapsed() >= Duration::from_secs(10)
+                || battery_always != last_battery_always
+            {
+                last_battery_poll = Instant::now();
+                last_battery_always = battery_always;
+                let batt = services::battery::scan_battery(battery_always, &hidden_batt);
+                let mut st = bg_shared.lock().unwrap();
+                st.battery = batt;
             }
 
             if want_weather && last_weather_fetch.elapsed() >= Duration::from_secs(900) {
@@ -328,6 +346,9 @@ fn main() {
                 st.desktop_mode = desk_mode;
                 if !want_transfer {
                     st.transfer = TransferSnapshot::default();
+                }
+                if !want_battery {
+                    st.battery.devices.clear();
                 }
             }
 
@@ -418,6 +439,7 @@ fn main() {
                             "media": st.media,
                             "weather": st.weather,
                             "transfer": st.transfer,
+                            "battery": st.battery,
                             "desktopMode": st.desktop_mode,
                             "startup": st.startup,
                             "volume": st.volume,
@@ -609,7 +631,11 @@ fn main() {
                     if let Some((_, ref swv)) = settings_win {
                         let payload = {
                             let st = shared.lock().unwrap();
-                            json!({ "settings": st.settings, "startup": st.startup })
+                            json!({
+                                "settings": st.settings,
+                                "startup": st.startup,
+                                "batteryDevices": st.battery.all_devices
+                            })
                         };
                         eval_js(swv, &format!("window.__initSettings({payload})"));
                     }
@@ -617,7 +643,20 @@ fn main() {
                 UserEvent::UpdateSettings(new_settings) => {
                     let fetch_w = new_settings.show_weather_next_to_clock;
                     services::settings::save_settings(&new_settings);
-                    shared.lock().unwrap().settings = new_settings;
+                    {
+                        let mut st = shared.lock().unwrap();
+                        let all_batt = st.battery.all_devices.clone();
+                        if new_settings.show_low_battery_warning {
+                            st.battery = services::battery::filter_for_pill(
+                                &all_batt,
+                                new_settings.battery_display_mode == "Always",
+                                &new_settings.hidden_battery_devices,
+                            );
+                        } else {
+                            st.battery.devices.clear();
+                        }
+                        st.settings = new_settings;
+                    }
                     let _ = proxy.send_event(UserEvent::PushState);
                     if fetch_w {
                         let w_shared = shared.clone();
