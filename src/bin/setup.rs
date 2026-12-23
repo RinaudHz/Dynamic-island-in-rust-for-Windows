@@ -273,7 +273,7 @@ fn main() {
     let proxy = event_loop.create_proxy();
 
     let win_w = 510.0;
-    let win_h = 620.0;
+    let win_h = 640.0;
     let (sx, sy) = unsafe { (GetSystemMetrics(SM_CXSCREEN) as f64, GetSystemMetrics(SM_CYSCREEN) as f64) };
     let pos_x = ((sx - win_w) / 2.0).max(20.0).round();
     let pos_y = ((sy - win_h) / 2.0).max(20.0).round();

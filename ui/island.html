@@ -323,7 +323,7 @@
     </div>
 
     <!-- Notification View -->
-    <div id="notifView" class="view" onclick="dismissNotif()">
+    <div id="notifView" class="view" onclick="onNotifClick()">
       <div class="notif-top">
         <div id="notifBadge" class="notif-badge">🔔</div>
         <div class="notif-text">
@@ -358,6 +358,7 @@ const I18N = {
     autoDesk: "Auto • Desk", autoApp: "Auto • App", deskSub: "Área de Trabalho • Central Rápida",
     noMedia: "Nenhuma mídia ativa", noArtist: "Reproduza música no navegador ou player",
     lyrics: "♪ Letra", muted: "Mudo", now: "Agora", searching: "Buscando letra...", notFound: "Letra não encontrada",
+    updApp: "Atualização disponível", updTitle: "Nova versão", updBody: "Clique aqui para baixar o instalador",
     TransferDownloading: "Baixando", TransferExtracting: "Extraindo", TransferCompressing: "Compactando",
     TransferCopying: "Copiando", TransferInstalling: "Instalando"
   },
@@ -366,6 +367,7 @@ const I18N = {
     autoDesk: "Auto • Desk", autoApp: "Auto • App", deskSub: "Desktop • Quick Control",
     noMedia: "No active media", noArtist: "Play music in your browser or player",
     lyrics: "♪ Lyrics", muted: "Muted", now: "Now", searching: "Searching lyrics...", notFound: "Lyrics not found",
+    updApp: "Update available", updTitle: "New version", updBody: "Click here to download the update",
     TransferDownloading: "Downloading", TransferExtracting: "Extracting", TransferCompressing: "Compressing",
     TransferCopying: "Copying", TransferInstalling: "Installing"
   },
@@ -374,6 +376,7 @@ const I18N = {
     autoDesk: "Auto • Escr", autoApp: "Auto • App", deskSub: "Escritorio • Control Rápido",
     noMedia: "Sin multimedia activa", noArtist: "Reproduce música en tu navegador o reproductor",
     lyrics: "♪ Letra", muted: "Silencio", now: "Ahora", searching: "Buscando letra...", notFound: "Letra no encontrada",
+    updApp: "Actualización disponible", updTitle: "Nueva versión", updBody: "Haz clic aquí para descargarla",
     TransferDownloading: "Descargando", TransferExtracting: "Extrayendo", TransferCompressing: "Comprimiendo",
     TransferCopying: "Copiando", TransferInstalling: "Instalando"
   }
@@ -391,7 +394,7 @@ let state = {
   lyrics: { found: false, isSynced: false, lines: [] },
   desktopMode: false, modePref: "auto", startup: false, volume: 50, muted: false,
   expanded: false, pinned: false, clickThrough: false, lyricsEnabled: false, lyricsLoading: false,
-  notifActive: false, notifRemain: 0, notifTotal: 4.0,
+  notifActive: false, notifRemain: 0, notifTotal: 4.0, notifClickUrl: null,
   trPopupVisible: true, trPhaseRemain: 5.0, trLastKey: "", trLastMode: "Always"
 };
 
@@ -530,7 +533,13 @@ function cycleMode() {
   state.modePref = state.modePref === "auto" ? "desktop" : (state.modePref === "desktop" ? "app" : "auto");
   renderStaticTexts();
 }
-function dismissNotif() { state.notifActive = false; }
+function dismissNotif() { state.notifActive = false; state.notifClickUrl = null; }
+function onNotifClick() {
+  if (state.notifClickUrl) {
+    send("openUrl", state.notifClickUrl);
+  }
+  dismissNotif();
+}
 
 let lastLyricIdx = -999, lastLyricText = "", lastNextText = "";
 
@@ -867,10 +876,22 @@ window.__onRustEvent = (msg) => {
     const badge = document.getElementById("notifBadge");
     badge.innerHTML = n.iconDataUrl ? `<img src="${n.iconDataUrl}" />` : "🔔";
     state.notifActive = true;
+    state.notifClickUrl = null;
     const dur = Math.max(2, Math.min(15, state.settings.notificationDurationSec || 4));
     state.notifTotal = dur;
     state.notifRemain = dur;
     sScale.v = 1.04; sScale.t = 1.0;
+  } else if (msg.type === "update") {
+    const u = msg.update;
+    document.getElementById("notifApp").textContent = `${T("updApp")} • ${u.version}`;
+    document.getElementById("notifTitle").textContent = `${T("updTitle")} ${u.version}`;
+    document.getElementById("notifBody").textContent = T("updBody");
+    document.getElementById("notifBadge").textContent = "✨";
+    state.notifActive = true;
+    state.notifClickUrl = u.downloadUrl || u.releaseUrl || null;
+    state.notifTotal = 8.0;
+    state.notifRemain = 8.0;
+    sScale.v = 1.05; sScale.t = 1.0;
   } else if (msg.type === "collapse") {
     state.clickThrough = true;
     forceCollapse();

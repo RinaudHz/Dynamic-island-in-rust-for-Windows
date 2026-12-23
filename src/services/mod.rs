@@ -5,4 +5,5 @@ pub mod notifications;
 pub mod overlay;
 pub mod settings;
 pub mod transfers;
+pub mod updater;
 pub mod weather;

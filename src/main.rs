@@ -9,6 +9,7 @@ use services::media::MediaSnapshot;
 use services::notifications::{AppNotification, NotificationMonitor};
 use services::settings::AppSettings;
 use services::transfers::TransferSnapshot;
+use services::updater::UpdateInfo;
 use services::weather::WeatherSnapshot;
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -35,6 +36,9 @@ enum UserEvent {
     PushState,
     PushLyrics(LyricsResult),
     PushNotification(AppNotification),
+    PushUpdateAvailable(UpdateInfo),
+    CheckUpdatesManual,
+    OpenUrl(String),
     OpenSettings,
     CloseSettings,
     DragSettings,
@@ -204,6 +208,11 @@ fn main() {
                             let _ = ipc_proxy.send_event(UserEvent::FetchLyrics(title, artist, dur));
                         }
                     }
+                    "openUrl" => {
+                        if let Some(url) = msg.value.and_then(|v| v.as_str().map(|s| s.to_string())) {
+                            let _ = ipc_proxy.send_event(UserEvent::OpenUrl(url));
+                        }
+                    }
                     _ => {}
                 }
             }
@@ -215,13 +224,16 @@ fn main() {
     let tray_menu = Menu::new();
     let item_noclick = MenuItem::new("Ativar / Desativar Modo Sem Clique", true, None);
     let item_settings = MenuItem::new("Configurações", true, None);
+    let item_update = MenuItem::new("Verificar atualizações", true, None);
     let item_exit = MenuItem::new("Sair", true, None);
     let _ = tray_menu.append(&item_noclick);
     let _ = tray_menu.append(&item_settings);
+    let _ = tray_menu.append(&item_update);
     let _ = tray_menu.append(&item_exit);
 
     let id_noclick = item_noclick.id().clone();
     let id_settings = item_settings.id().clone();
+    let id_update = item_update.id().clone();
     let id_exit = item_exit.id().clone();
 
     let _tray_icon = TrayIconBuilder::new()
@@ -240,9 +252,20 @@ fn main() {
                 let _ = menu_proxy.send_event(UserEvent::ToggleClickThrough);
             } else if ev.id == id_settings {
                 let _ = menu_proxy.send_event(UserEvent::OpenSettings);
+            } else if ev.id == id_update {
+                let _ = menu_proxy.send_event(UserEvent::CheckUpdatesManual);
             } else if ev.id == id_exit {
                 let _ = menu_proxy.send_event(UserEvent::ExitApp);
             }
+        }
+    });
+
+    // Automatic startup update check (runs once 6s after launch so PC boot/network is ready)
+    let upd_proxy = proxy.clone();
+    thread::spawn(move || {
+        thread::sleep(Duration::from_secs(6));
+        if let Some(info) = services::updater::check_for_update() {
+            let _ = upd_proxy.send_event(UserEvent::PushUpdateAvailable(info));
         }
     });
 
@@ -411,6 +434,34 @@ fn main() {
                 UserEvent::PushNotification(notif) => {
                     let payload = json!({ "type": "notification", "notification": notif });
                     eval_js(&island_webview, &format!("window.__onRustEvent({payload})"));
+                }
+                UserEvent::PushUpdateAvailable(info) => {
+                    let payload = json!({ "type": "update", "update": info });
+                    eval_js(&island_webview, &format!("window.__onRustEvent({payload})"));
+                }
+                UserEvent::CheckUpdatesManual => {
+                    let p = proxy.clone();
+                    let lang = shared.lock().unwrap().settings.language.clone();
+                    thread::spawn(move || {
+                        if let Some(info) = services::updater::check_for_update() {
+                            let _ = p.send_event(UserEvent::PushUpdateAvailable(info));
+                        } else {
+                            let (title, body) = match lang.as_str() {
+                                "en" => ("You're up to date!", concat!("Dynamic island v", env!("CARGO_PKG_VERSION"), " is the latest version.")),
+                                "es" => ("¡Estás al día!", concat!("Dynamic island v", env!("CARGO_PKG_VERSION"), " es la versión más reciente.")),
+                                _ => ("Tudo atualizado!", concat!("Você já está na versão mais recente (v", env!("CARGO_PKG_VERSION"), ").")),
+                            };
+                            let _ = p.send_event(UserEvent::PushNotification(AppNotification {
+                                app_name: "Dynamic island".into(),
+                                title: title.into(),
+                                body: body.into(),
+                                icon_data_url: None,
+                            }));
+                        }
+                    });
+                }
+                UserEvent::OpenUrl(url) => {
+                    services::updater::open_url_in_browser(&url);
                 }
                 UserEvent::UpdatePillRect(w, h, y) => {
                     shared.lock().unwrap().pill_rect = (w, h, y);

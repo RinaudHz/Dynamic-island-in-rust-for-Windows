@@ -18,39 +18,41 @@
   }
   .drag-header { cursor: grab; flex-shrink: 0; }
   .drag-header:active { cursor: grabbing; }
-  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
   .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 10px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); font-size: 10px; font-weight: 700; color: #bae6fd; letter-spacing: 0.4px; }
   .badge i { width: 6px; height: 6px; border-radius: 50%; background: #7dd3fc; display: block; }
-  .close { width: 28px; height: 28px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.24); background: rgba(255,255,255,0.1); color: #fff; cursor: pointer; }
+  .close { width: 28px; height: 28px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.24); background: rgba(255,255,255,0.1); color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; line-height: 1; }
   .close:hover { background: rgba(248,113,113,0.35); }
 
   .hero { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
   .app-ico {
-    width: 58px; height: 58px; border-radius: 16px; flex-shrink: 0;
+    width: 56px; height: 56px; border-radius: 15px; flex-shrink: 0;
     border: 1px solid rgba(255,255,255,0.28); overflow: hidden;
     background: rgba(255,255,255,0.08); box-shadow: 0 6px 18px rgba(0,0,0,0.35);
   }
   .app-ico img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero-text { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
   .hero h1 { font-size: 21px; font-weight: 700; line-height: 1.15; }
-  .hero .sub { font-size: 12px; color: rgba(255,255,255,0.68); margin-top: 3px; }
+  .hero .sub { font-size: 12px; color: rgba(255,255,255,0.68); margin-top: 3px; line-height: 1.25; }
 
-  .scroll-body { flex: 1; overflow-y: auto; padding-right: 2px; }
+  .scroll-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 8px; overflow-y: auto; }
   .box {
     border-radius: 14px; background: rgba(255,255,255,0.075);
-    border: 1px solid rgba(255,255,255,0.14); padding: 10px 13px; margin-bottom: 8px;
+    border: 1px solid rgba(255,255,255,0.14); padding: 10px 13px;
   }
-  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-  .opt-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .opt-left { flex: 1; display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .opt-text { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
   .opt-ico {
-    width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0;
+    width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
     display: flex; align-items: center; justify-content: center;
-    background: rgba(56,189,248,0.16); border: 1px solid rgba(125,211,252,0.28); font-size: 13px;
+    background: rgba(56,189,248,0.16); border: 1px solid rgba(125,211,252,0.28); font-size: 14px; line-height: 1;
   }
-  .lbl { font-size: 12.5px; font-weight: 600; }
-  .desc { font-size: 10.5px; color: rgba(255,255,255,0.56); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 330px; }
+  .lbl { font-size: 12.5px; font-weight: 600; line-height: 1.25; }
+  .desc { font-size: 10.5px; color: rgba(255,255,255,0.56); margin-top: 2px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  .pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 7px; }
-  .pill { height: 29px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.88); font-size: 11.5px; font-weight: 600; cursor: pointer; }
+  .pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 8px; }
+  .pill { height: 30px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.88); font-size: 11.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
   .pill.active { background: rgba(56,189,248,0.42); border-color: rgba(186,230,253,0.85); color: #fff; }
 
   .sw { width: 40px; height: 22px; border-radius: 11px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); position: relative; cursor: pointer; flex-shrink: 0; transition: background 0.18s; }
@@ -58,23 +60,25 @@
   .sw.on { background: linear-gradient(135deg, #38bdf8, #818cf8); border-color: #7dd3fc; }
   .sw.on::after { transform: translateX(18px); }
 
-  .status-area { margin-top: 8px; flex-shrink: 0; }
-  .status-txt { font-size: 11px; color: #bae6fd; margin-bottom: 6px; min-height: 15px; }
+  .status-area { margin-top: 12px; flex-shrink: 0; }
+  .status-txt { font-size: 11px; color: #bae6fd; margin-bottom: 6px; min-height: 15px; text-align: center; }
   .bar-track { height: 5px; border-radius: 3px; background: rgba(255,255,255,0.14); overflow: hidden; margin-bottom: 12px; }
   .bar-fill { height: 100%; width: 0%; border-radius: 3px; background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc); transition: width 0.25s ease; }
 
-  .actions { display: flex; gap: 9px; flex-shrink: 0; }
+  .actions { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
   .btn-primary {
     flex: 1; height: 42px; border-radius: 14px; border: 1px solid #fff;
     background: linear-gradient(135deg, #fff, #e0f2fe, #c7d2fe);
     color: #080d1a; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; line-height: 1;
   }
   .btn-primary:hover { opacity: 0.94; }
   .btn-primary:disabled { opacity: 0.55; cursor: default; }
   .btn-sec {
     height: 42px; padding: 0 18px; border-radius: 14px;
     border: 1px solid rgba(255,255,255,0.24); background: rgba(255,255,255,0.1);
-    color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; display: none;
+    color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+    display: none; align-items: center; justify-content: center; line-height: 1;
   }
   .btn-sec:hover { background: rgba(248,113,113,0.32); border-color: rgba(252,165,165,0.65); }
 </style>
@@ -84,12 +88,12 @@
   <div class="card">
     <div class="drag-header" onmousedown="startDrag(event)">
       <div class="top">
-        <div class="badge"><i></i><span id="sBadge">DYNAMIC ISLAND • v1.6.5</span></div>
+        <div class="badge"><i></i><span id="sBadge">DYNAMIC ISLAND • v1.7.0</span></div>
         <button class="close" onmousedown="event.stopPropagation()" onclick="send('close')">✕</button>
       </div>
       <div class="hero">
         <div class="app-ico"><img id="appLogo" alt="Dynamic Island" /></div>
-        <div>
+        <div class="hero-text">
           <h1>Dynamic Island</h1>
           <div id="sSub" class="sub">Central rápida translúcida para Windows</div>
         </div>
@@ -109,7 +113,7 @@
       <div class="box row">
         <div class="opt-left">
           <div class="opt-ico">⚡</div>
-          <div>
+          <div class="opt-text">
             <div id="sStartLbl" class="lbl">Iniciar junto com o Windows</div>
             <div id="sStartDesc" class="desc">Abre automaticamente ao ligar o computador</div>
           </div>
@@ -120,7 +124,7 @@
       <div class="box row">
         <div class="opt-left">
           <div class="opt-ico">🖥</div>
-          <div>
+          <div class="opt-text">
             <div id="sDeskLbl" class="lbl">Atalho na Área de Trabalho</div>
             <div id="sDeskDesc" class="desc">Cria ícone do Dynamic Island no Desktop</div>
           </div>
@@ -131,7 +135,7 @@
       <div class="box row">
         <div class="opt-left">
           <div class="opt-ico">⊞</div>
-          <div>
+          <div class="opt-text">
             <div id="sMenuLbl" class="lbl">Adicionar ao Menu Iniciar</div>
             <div id="sMenuDesc" class="desc">Pesquisável no menu de aplicativos do Windows</div>
           </div>
@@ -139,10 +143,10 @@
         <div id="swMenu" class="sw on" onclick="toggle('startMenuShortcut')"></div>
       </div>
 
-      <div class="box row" style="margin-bottom:0">
+      <div class="box row">
         <div class="opt-left">
           <div class="opt-ico">▶</div>
-          <div>
+          <div class="opt-text">
             <div id="sLaunchLbl" class="lbl">Abrir Dynamic Island ao concluir</div>
             <div id="sPathDesc" class="desc">%LocalAppData%\Programs\DynamicIslandRust</div>
           </div>
