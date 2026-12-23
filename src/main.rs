@@ -398,7 +398,8 @@ fn main() {
                             "desktopMode": st.desktop_mode,
                             "startup": st.startup,
                             "volume": st.volume,
-                            "muted": st.muted
+                            "muted": st.muted,
+                            "clickThrough": st.click_through_locked
                         })
                     };
                     eval_js(&island_webview, &format!("window.__onRustEvent({payload})"));
@@ -485,6 +486,7 @@ fn main() {
                     let _ = island_window.set_ignore_cursor_events(true);
                     services::overlay::set_click_through(island_hwnd, true);
                     eval_js(&island_webview, r#"window.__onRustEvent({"type":"collapse"})"#);
+                    let _ = proxy.send_event(UserEvent::PushState);
                 }
                 UserEvent::ToggleClickThrough => {
                     let mut st = shared.lock().unwrap();
@@ -498,6 +500,7 @@ fn main() {
                     } else {
                         eval_js(&island_webview, r#"window.__onRustEvent({"type":"pulse"})"#);
                     }
+                    let _ = proxy.send_event(UserEvent::PushState);
                 }
                 UserEvent::OpenSettings => {
                     if let Some((ref w, _)) = settings_win {

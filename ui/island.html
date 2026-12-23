@@ -275,7 +275,7 @@
           <button id="btnTestNotif" class="gbtn ico" onclick="event.stopPropagation(); send('testNotif')" title="Testar notificação">🔔</button>
           <button id="btnLyrics" class="gbtn chip" onclick="event.stopPropagation(); toggleLyrics()">♪ Letra</button>
           <button id="btnMode" class="gbtn chip" onclick="event.stopPropagation(); cycleMode()">Auto • App</button>
-          <button id="btnNoClick" class="gbtn ico" onclick="event.stopPropagation(); send('enableClickThrough')" title="Modo sem clique">↖</button>
+          <button id="btnNoClick" class="gbtn ico" onclick="event.stopPropagation(); activateClickThrough()" title="Modo sem clique">↖</button>
           <button id="btnPin" class="gbtn ico" onclick="event.stopPropagation(); togglePin()" title="Fixar">📌</button>
           <button class="gbtn ico" onclick="event.stopPropagation(); send('close')" title="Fechar">✕</button>
         </div>
@@ -390,7 +390,7 @@ let state = {
   transfer: { isActive: false, sourceApp: "", actionKey: "TransferDownloading", itemName: "", percent: 0, iconDataUrl: null },
   lyrics: { found: false, isSynced: false, lines: [] },
   desktopMode: false, modePref: "auto", startup: false, volume: 50, muted: false,
-  expanded: false, pinned: false, lyricsEnabled: false, lyricsLoading: false,
+  expanded: false, pinned: false, clickThrough: false, lyricsEnabled: false, lyricsLoading: false,
   notifActive: false, notifRemain: 0, notifTotal: 4.0,
   trPopupVisible: true, trPhaseRemain: 5.0, trLastKey: "", trLastMode: "Always"
 };
@@ -422,10 +422,11 @@ function computeTargets() {
   const trStyle = state.settings.transferDisplayStyle;
   const trInline = trActive && trStyle === "InlinePill";
   const trPeriodic = (state.settings.transferDisplayMode || "Always") === "Periodic";
-  const trCard = !state.notifActive && !state.expanded && trActive && !trInline && (!trPeriodic || state.trPopupVisible);
+  const isExpanded = state.expanded && !state.clickThrough;
+  const trCard = !state.notifActive && !isExpanded && trActive && !trInline && (!trPeriodic || state.trPopupVisible);
 
   if (state.notifActive) return { w: 428, h: 86, y: desk ? 14 : 10, r: 26, view: "notifView" };
-  if (state.expanded) return { w: 492 + (hasWeather ? 44 : 0), h: state.lyricsEnabled ? 268 : 206, y: desk ? 14 : 8, r: 28, view: "expView" };
+  if (isExpanded) return { w: 492 + (hasWeather ? 44 : 0), h: state.lyricsEnabled ? 268 : 206, y: desk ? 14 : 8, r: 28, view: "expView" };
   if (trCard) {
     const compact = trStyle === "CompactBar";
     return { w: compact ? 332 : 408, h: compact ? 46 : 64, y: desk ? 14 : 8, r: compact ? 23 : 26, view: "transferView" };
@@ -465,13 +466,15 @@ const sheen = document.getElementById("sheen");
 let hoverTimer = null, collapseTimer = null;
 
 island.addEventListener("mouseenter", () => {
+  if (state.clickThrough) return;
   clearTimeout(collapseTimer);
   sheen.style.opacity = "0.85";
   if (!state.expanded && !state.notifActive) {
-    hoverTimer = setTimeout(() => { state.expanded = true; }, 65);
+    hoverTimer = setTimeout(() => { if (!state.clickThrough) state.expanded = true; }, 65);
   }
 });
 island.addEventListener("mousemove", (e) => {
+  if (state.clickThrough) return;
   const r = island.getBoundingClientRect();
   sheen.style.transform = `translate(${e.clientX - r.left - 95}px, ${e.clientY - r.top - 65}px)`;
 });
@@ -483,11 +486,27 @@ island.addEventListener("mouseleave", () => {
   }
 });
 island.addEventListener("click", () => {
+  if (state.clickThrough) return;
   if (!state.expanded && !state.notifActive) {
     clearTimeout(hoverTimer);
     state.expanded = true;
   }
 });
+
+function forceCollapse() {
+  clearTimeout(hoverTimer);
+  clearTimeout(collapseTimer);
+  state.pinned = false;
+  state.expanded = false;
+  document.getElementById("btnPin").classList.remove("active-blue");
+  sheen.style.opacity = "0";
+}
+
+function activateClickThrough() {
+  state.clickThrough = true;
+  forceCollapse();
+  send("enableClickThrough");
+}
 
 function togglePin() {
   state.pinned = !state.pinned;
@@ -820,6 +839,8 @@ window.__onRustEvent = (msg) => {
     state.startup = msg.startup;
     state.volume = msg.volume;
     state.muted = msg.muted;
+    state.clickThrough = !!msg.clickThrough;
+    if (state.clickThrough) forceCollapse();
     applyGlassOpacity();
     renderStaticTexts();
 
@@ -851,11 +872,10 @@ window.__onRustEvent = (msg) => {
     state.notifRemain = dur;
     sScale.v = 1.04; sScale.t = 1.0;
   } else if (msg.type === "collapse") {
-    state.pinned = false;
-    state.expanded = false;
-    document.getElementById("btnPin").classList.remove("active-blue");
-    sheen.style.opacity = "0";
+    state.clickThrough = true;
+    forceCollapse();
   } else if (msg.type === "pulse") {
+    state.clickThrough = false;
     sScale.v = 1.06; sScale.t = 1.0;
   }
 };
