@@ -104,7 +104,11 @@ pub fn scan_all_batteries() -> Vec<BatteryDeviceInfo> {
         return Vec::new();
     };
 
-    let mut all = Vec::new();
+    let mut all: Vec<BatteryDeviceInfo> = Vec::new();
+    let mut seen_keys = std::collections::HashSet::new();
+    let mut seen_vp = std::collections::HashSet::new();
+    let mut seen_norm: Vec<(String, String, u8)> = Vec::new();
+
     for item in items {
         let connected = item
             .get("connected")
@@ -152,6 +156,8 @@ pub fn scan_all_batteries() -> Vec<BatteryDeviceInfo> {
             .get("charging")
             .and_then(|v| v.as_bool())
             .unwrap_or(false);
+        let vid = item.get("vid").and_then(|v| v.as_u64()).unwrap_or(0);
+        let pid = item.get("pid").and_then(|v| v.as_u64()).unwrap_or(0);
 
         let stable_id = if id.is_empty() {
             format!("{}|{}", kind, name.to_lowercase())
@@ -159,17 +165,72 @@ pub fn scan_all_batteries() -> Vec<BatteryDeviceInfo> {
             id
         };
 
+        // 1. Dedupe by exact key
+        if !seen_keys.insert(stable_id.to_lowercase()) {
+            continue;
+        }
+        // 2. Dedupe by hardware (vid, pid) when non-zero
+        if vid != 0 && pid != 0 && !seen_vp.insert((vid, pid)) {
+            continue;
+        }
+        // 3. Dedupe by normalized name (handles same headset via 2.4GHz + BT/HeadsetControl)
+        let norm = normalize_device_name(&name);
+        let pct_u8 = pct as u8;
+        let is_dup_name = seen_norm.iter().any(|(prev_kind, prev_norm, prev_pct)| {
+            prev_kind == &kind
+                && (!norm.is_empty()
+                    && (prev_norm == &norm
+                        || prev_norm.contains(&norm)
+                        || norm.contains(prev_norm.as_str()))
+                    || (*prev_pct == pct_u8 && (norm.is_empty() || prev_norm.is_empty())))
+        });
+        if is_dup_name {
+            continue;
+        }
+        seen_norm.push((kind.clone(), norm, pct_u8));
+
         all.push(BatteryDeviceInfo {
             id: stable_id,
             device_name: name,
             device_kind: kind,
-            percent: pct as u8,
+            percent: pct_u8,
             charging,
         });
     }
 
     all.sort_by_key(|d| d.percent);
     all
+}
+
+fn normalize_device_name(name: &str) -> String {
+    let mut s = name.to_lowercase();
+    for noise in [
+        "hands-free",
+        "ag audio",
+        "stereo",
+        "wireless",
+        "bluetooth",
+        "headset",
+        "headphone",
+        "headphones",
+        "receiver",
+        "dongle",
+        "2.4ghz",
+        "2.4 ghz",
+        "2.4g",
+        "chat",
+        "game",
+        "audio",
+        "usb",
+    ] {
+        s = s.replace(noise, " ");
+    }
+    s.chars()
+        .map(|c| if c.is_alphanumeric() { c } else { ' ' })
+        .collect::<String>()
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 pub fn filter_for_pill(

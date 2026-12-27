@@ -344,6 +344,9 @@ const THEME_GROUPS = {
     { id: "glass-titanium",name: "Titanium",      swatch: "linear-gradient(135deg,rgba(30,41,59,0.85),rgba(148,163,184,0.65))", cls: "glass" },
     { id: "glass-jade",    name: "Vidro Jade",    swatch: "linear-gradient(135deg,rgba(13,59,50,0.85),rgba(45,212,191,0.6))", cls: "glass" },
     { id: "glass-violet",  name: "Velvet Violet", swatch: "linear-gradient(135deg,rgba(46,16,101,0.85),rgba(167,139,250,0.65))", cls: "glass" },
+    { id: "glass-emerald", name: "Vidro Esmeralda",swatch: "linear-gradient(135deg,rgba(6,78,59,0.85),rgba(16,185,129,0.65))", cls: "glass" },
+    { id: "glass-ruby",    name: "Vidro Rubi",    swatch: "linear-gradient(135deg,rgba(127,29,29,0.85),rgba(244,63,94,0.65))", cls: "glass" },
+    { id: "glass-sapphire",name: "Safira Vidro",  swatch: "linear-gradient(135deg,rgba(23,37,84,0.88),rgba(59,130,246,0.68))", cls: "glass" },
     { id: "arctic-white",  name: "Arctic Frost",  swatch: "linear-gradient(135deg,#f8fafc,#cbd5e1)", cls: "glass" }
   ],
   gradient: [
@@ -358,7 +361,10 @@ const THEME_GROUPS = {
     { id: "lava-ember",    name: "Lava Ember",    swatch: "linear-gradient(135deg,#450a0a,#dc2626,#f59e0b)", cls: "" },
     { id: "grad-vaporwave",name: "Vaporwave",     swatch: "linear-gradient(135deg,#ff4e50,#f9d423,#8a2387)", cls: "" },
     { id: "grad-cybermid", name: "Cyber Void",    swatch: "linear-gradient(135deg,#7928ca,#ff0080,#00dfd8)", cls: "" },
-    { id: "grad-mint",     name: "Northern Mint", swatch: "linear-gradient(135deg,#1c75bc,#11998e,#38ef7d)", cls: "" }
+    { id: "grad-mint",     name: "Northern Mint", swatch: "linear-gradient(135deg,#1c75bc,#11998e,#38ef7d)", cls: "" },
+    { id: "grad-miami",    name: "Miami Vice",    swatch: "linear-gradient(135deg,#06b6d4,#ec4899,#f43f5e)", cls: "" },
+    { id: "grad-solar",    name: "Eclipse Solar", swatch: "linear-gradient(135deg,#141016,#f97316,#facc15)", cls: "" },
+    { id: "grad-glacier",  name: "Glaciar",       swatch: "linear-gradient(135deg,#0c4a6e,#38bdf8,#e0f2fe)", cls: "" }
   ],
   solid: [
     { id: "obsidian",      name: "Obsidian",      swatch: "#0a0b0f", cls: "" },
@@ -366,7 +372,10 @@ const THEME_GROUPS = {
     { id: "slate-solid",   name: "Slate",         swatch: "#242b38", cls: "" },
     { id: "crimson-solid", name: "Crimson",       swatch: "#4c0f1e", cls: "" },
     { id: "emerald-solid", name: "Emerald",       swatch: "#0b3628", cls: "" },
-    { id: "royal-solid",   name: "Royal Indigo",  swatch: "#23195c", cls: "" }
+    { id: "royal-solid",   name: "Royal Indigo",  swatch: "#23195c", cls: "" },
+    { id: "solid-cobalt",  name: "Cobalto",       swatch: "#0f2d6b", cls: "" },
+    { id: "solid-wine",    name: "Vinho",         swatch: "#4a0e26", cls: "" },
+    { id: "solid-teal",    name: "Petróleo",      swatch: "#0d3b46", cls: "" }
   ],
   matte: [
     { id: "matte-charcoal",   name: "Carvão",     swatch: "#1b1d22", cls: "matte" },
@@ -379,6 +388,8 @@ const THEME_GROUPS = {
     { id: "matte-espresso",   name: "Cacau",      swatch: "#2c221e", cls: "matte" },
     { id: "matte-indigo",     name: "Índigo",     swatch: "#1e1f36", cls: "matte" },
     { id: "matte-burgundy",   name: "Bordô",      swatch: "#3d1c26", cls: "matte" },
+    { id: "matte-moss",       name: "Musgo",      swatch: "#1f2d24", cls: "matte" },
+    { id: "matte-steel",      name: "Aço",        swatch: "#27313d", cls: "matte" },
     { id: "matte-porcelain",  name: "Porcelana",  swatch: "#d8dce3", cls: "matte" }
   ],
   scheme: [
@@ -399,7 +410,10 @@ const THEME_GROUPS = {
     { id: "scheme-poimandres", name: "Poimandres",  swatch: "linear-gradient(135deg,#1b1e28 45%,#5de4c7 45%,#add7ff 100%)", cls: "" },
     { id: "scheme-vesper",     name: "Vesper",      swatch: "linear-gradient(135deg,#101010 45%,#ffc799 45%,#99ffe4 100%)", cls: "" },
     { id: "scheme-oxocarbon",  name: "Oxocarbon",   swatch: "linear-gradient(135deg,#161616 45%,#ff7eb6 45%,#33b1ff 100%)", cls: "" },
-    { id: "scheme-ayu",        name: "Ayu Mirage",  swatch: "linear-gradient(135deg,#1f2430 45%,#ffcc66 45%,#73d0ff 100%)", cls: "" }
+    { id: "scheme-ayu",        name: "Ayu Mirage",  swatch: "linear-gradient(135deg,#1f2430 45%,#ffcc66 45%,#73d0ff 100%)", cls: "" },
+    { id: "scheme-horizon",    name: "Horizon",     swatch: "linear-gradient(135deg,#1c1e26 45%,#e95678 45%,#fab795 100%)", cls: "" },
+    { id: "scheme-moonlight",  name: "Moonlight",   swatch: "linear-gradient(135deg,#1e2030 45%,#82aaff 45%,#c099ff 100%)", cls: "" },
+    { id: "scheme-palenight",  name: "Palenight",   swatch: "linear-gradient(135deg,#292d3e 45%,#c792ea 45%,#89ddff 100%)", cls: "" }
   ]
 };
 const ALL_THEMES = [...THEME_GROUPS.glass, ...THEME_GROUPS.gradient, ...THEME_GROUPS.solid, ...THEME_GROUPS.matte, ...THEME_GROUPS.scheme];
